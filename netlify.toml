@@ -1,0 +1,16 @@
+[build]
+  publish = "."
+  command = ""
+  functions = "netlify/functions"
+
+# Pretty URL for the confirmation link in the email.
+[[redirects]]
+  from = "/confirm"
+  to = "/.netlify/functions/confirm"
+  status = 200
+
+# Pretty URL for the signup counter.
+[[redirects]]
+  from = "/api/signup-count"
+  to = "/.netlify/functions/signup-count"
+  status = 200
