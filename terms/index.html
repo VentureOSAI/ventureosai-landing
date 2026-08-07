@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Terms of Use | VentureOS AI</title>
+<meta name="description" content="The terms governing use of VentureOS AI, a pre-launch platform operated by Sceamdo Technologies Ltd under the laws of England and Wales." />
+<meta name="theme-color" content="#F5F7FA" />
+<link rel="canonical" href="https://ventureosai.com/terms/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="VentureOS AI" />
+<meta property="og:title" content="Terms of Use | VentureOS AI" />
+<meta property="og:description" content="The terms governing use of VentureOS AI, a pre-launch platform operated by Sceamdo Technologies Ltd under the laws of England and Wales." />
+<meta property="og:url" content="https://ventureosai.com/terms/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VentureOS AI — shared stylesheet
+   Direction: "system instrument". Light, engineered, institutional.
+   Used by every page. Edit here once, changes everywhere.
+   ============================================================ */
+:root{
+  --canvas:#F5F7FA;
+  --paper:#FFFFFF;
+  --ink:#0A1020;
+  --ink-2:#1E293B;
+  --slate:#5A6B80;
+  --slate-2:#8496AA;
+  --line:#DCE3EB;
+  --line-2:#EDF1F6;
+  --emerald:#047857;
+  --emerald-b:#10B981;
+  --cyan:#0E7490;
+  --cyan-b:#06B6D4;
+  --navy:#0B1220;
+  --amber:#B45309;
+  --grad:linear-gradient(92deg,var(--emerald-b),var(--cyan-b));
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --wrap:1200px;
+  --r:6px;
+  --r-lg:12px;
+  --shadow:0 1px 2px rgba(10,16,32,.04), 0 8px 28px rgba(10,16,32,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--f-body);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%;display:block}
+a{color:var(--emerald);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--cyan-b);outline-offset:2px;border-radius:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:200}
+.skip:focus{left:8px;top:8px}
+
+/* ---------- typography ---------- */
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(2.3rem,5vw,3.9rem)}
+h2{font-size:clamp(1.75rem,3.2vw,2.6rem)}
+h3{font-size:1.13rem;letter-spacing:-.01em;line-height:1.3}
+p{margin:0 0 1.05em}
+.eyebrow{font-family:var(--f-mono);font-size:.71rem;font-weight:600;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--slate);display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--grad);flex:none}
+.lede{font-size:1.12rem;color:var(--ink-2)}
+.muted{color:var(--slate)}
+.mono{font-family:var(--f-mono)}
+
+/* ---------- section rhythm (tightened) ---------- */
+.sec{padding:68px 0;border-top:1px solid var(--line)}
+.sec--plain{border-top:none}
+.sec--tight{padding-top:44px}
+/* two-column head: title left, lede right — uses the horizontal space */
+.sec-head{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:end;margin-bottom:38px}
+.sec-head .lede{margin:0;max-width:52ch}
+.sec-head--solo{display:block}
+.sec-head--solo .lede{margin-top:16px;max-width:70ch}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--f-body);
+  font-size:.96rem;font-weight:600;padding:13px 22px;border-radius:var(--r);border:1px solid transparent;
+  cursor:pointer;text-decoration:none;transition:transform .14s ease,background .14s ease,border-color .14s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
+.btn-primary:hover{background:#151f36}
+.btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--slate-2)}
+.btn-sm{padding:10px 16px;font-size:.87rem}
+.btn-glow{background:var(--grad);color:#04121A;font-weight:700}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(245,247,250,.9);
+  backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:22px;height:68px}
+.brand{display:flex;align-items:center;flex:none;text-decoration:none}
+.brand svg{height:35px;width:auto}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{font-size:.91rem;font-weight:500;color:var(--ink-2);text-decoration:none;padding:8px 11px;border-radius:var(--r)}
+.nav a:hover{background:var(--line-2);color:var(--ink)}
+.nav a[aria-current="page"]{color:var(--emerald);font-weight:600}
+.navtoggle{display:none;background:none;border:1px solid var(--line);border-radius:var(--r);
+  padding:9px 12px;margin-left:auto;cursor:pointer;font-family:var(--f-mono);font-size:.78rem}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 20px}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:start}
+.hero h1 .em{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{margin-top:20px;font-size:1.17rem;max-width:56ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
+.hero-note{font-family:var(--f-mono);font-size:.76rem;color:var(--slate);margin-top:22px;line-height:1.7}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--emerald-b);
+  margin-right:10px;box-shadow:0 0 0 4px rgba(16,185,129,.16)}
+
+/* ---------- pipeline console ---------- */
+.console{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);overflow:hidden}
+.console-bar{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--navy);
+  color:#fff;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em}
+.console-bar .lamp{width:8px;height:8px;border-radius:50%;background:var(--emerald-b)}
+.console-bar .right{margin-left:auto;color:#8FA3BC;letter-spacing:.1em}
+.console-body{padding:18px}
+.intent-label{font-family:var(--f-mono);font-size:.71rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:9px}
+.intent-row{display:flex;gap:9px}
+.intent-row input{flex:1;min-width:0;font-family:var(--f-body);font-size:.96rem;padding:13px 14px;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--canvas);color:var(--ink)}
+.intent-row input:focus{background:#fff;border-color:var(--cyan-b)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{font-family:var(--f-mono);font-size:.72rem;padding:6px 11px;border-radius:100px;
+  border:1px solid var(--line);background:var(--canvas);color:var(--slate);cursor:pointer}
+.chip:hover{border-color:var(--cyan-b);color:var(--ink)}
+.stages{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line-2)}
+.stage{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:baseline;padding:9px 2px;
+  border-bottom:1px solid var(--line-2);opacity:.4;transition:opacity .3s ease}
+.stage.on{opacity:1}
+.stage .idx{font-family:var(--f-mono);font-size:.71rem;color:var(--slate-2)}
+.stage .nm{font-family:var(--f-mono);font-size:.77rem;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink)}
+.stage .out{display:block;font-family:var(--f-body);font-size:.87rem;color:var(--slate);
+  letter-spacing:0;text-transform:none;font-weight:400;margin-top:2px}
+.stage .st{font-family:var(--f-mono);font-size:.67rem;letter-spacing:.1em;padding:3px 8px;
+  border-radius:100px;border:1px solid var(--line);color:var(--slate-2);white-space:nowrap}
+.stage[data-state="running"] .st{color:var(--cyan);border-color:var(--cyan-b);background:rgba(6,182,212,.07)}
+.stage[data-state="done"] .st{color:var(--emerald);border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+.console-foot{padding:13px 18px;background:var(--line-2);border-top:1px solid var(--line);
+  font-family:var(--f-mono);font-size:.7rem;line-height:1.6;color:var(--slate)}
+.console-foot b{color:var(--ink-2);font-weight:600}
+
+/* ---------- cards / grids ---------- */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;
+  transition:border-color .16s ease}
+.card:hover{border-color:var(--slate-2)}
+.card .kicker{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate-2);margin-bottom:11px}
+.card p{margin:8px 0 0;font-size:.92rem;color:var(--slate);line-height:1.6}
+
+/* ---------- why pillars (now 3-up, no dead space) ---------- */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.pillar{background:var(--paper);padding:26px 24px}
+.pillar .n{font-family:var(--f-mono);font-size:.72rem;font-weight:600;color:var(--emerald);margin-bottom:12px}
+.pillar h3{margin-bottom:8px}
+.pillar p{margin:0;font-size:.92rem;color:var(--slate);line-height:1.6}
+
+/* ---------- targets ---------- */
+.targets-note{display:flex;gap:14px;align-items:flex-start;background:#FFFBEB;border:1px solid #FDE68A;
+  border-radius:var(--r-lg);padding:15px 18px;margin-bottom:22px}
+.targets-note .tag{font-family:var(--f-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;
+  color:var(--amber);flex:none;padding-top:3px;white-space:nowrap}
+.targets-note p{margin:0;font-size:.9rem;color:#78350F}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.tcell{background:var(--paper);padding:22px 20px}
+.tcell .val{font-family:var(--f-display);font-size:1.8rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.tcell .lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--slate);margin-top:7px;line-height:1.5}
+
+/* ---------- features ---------- */
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.feat .ic{width:32px;height:32px;border-radius:8px;background:var(--line-2);display:grid;
+  place-items:center;margin-bottom:12px}
+.feat .ic svg{width:17px;height:17px;stroke:var(--emerald);fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:.99rem}
+.feat p{margin:6px 0 0;font-size:.88rem;color:var(--slate);line-height:1.55}
+
+/* ---------- audience tabs ---------- */
+.tabstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;scrollbar-width:thin;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent 100%)}
+.tabstrip::-webkit-scrollbar{height:5px}
+.tabstrip::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.tab{font-family:var(--f-mono);font-size:.74rem;font-weight:500;white-space:nowrap;padding:9px 14px;
+  border:1px solid var(--line);background:var(--paper);color:var(--slate);border-radius:100px;
+  cursor:pointer;flex:none;transition:all .14s ease}
+.tab:hover{color:var(--ink);border-color:var(--slate-2)}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab .id{color:var(--slate-2);margin-right:7px}
+.tab[aria-selected="true"] .id{color:var(--emerald-b)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;
+  display:grid;grid-template-columns:1.15fr 1fr;gap:36px}
+.panel[hidden]{display:none}
+.panel .pid{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;color:var(--slate-2);margin-bottom:11px}
+.panel h3{font-size:1.5rem;line-height:1.16;margin-bottom:11px}
+.panel .pos{font-size:.99rem;color:var(--slate);margin:0}
+.benes{list-style:none;margin:0;padding:0}
+.benes li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;padding:10px 0;
+  border-bottom:1px solid var(--line-2);font-size:.93rem;color:var(--ink-2)}
+.benes li:last-child{border-bottom:none}
+.benes .mk{color:var(--emerald);font-family:var(--f-mono);font-size:.79rem;padding-top:2px}
+.panel .pcta{margin-top:20px}
+
+/* ---------- status ---------- */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.statebox{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.statebox .hd{font-family:var(--f-mono);font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:12px 20px;border-bottom:1px solid var(--line);color:var(--slate);background:var(--line-2)}
+.statebox ul{list-style:none;margin:0;padding:6px 20px 16px}
+.statebox li{padding:10px 0;border-bottom:1px solid var(--line-2);font-size:.92rem;
+  display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:baseline}
+.statebox li:last-child{border-bottom:none}
+.statebox .k{font-family:var(--f-mono);font-size:.65rem;letter-spacing:.08em;padding:3px 7px;
+  border-radius:100px;text-align:center}
+.k-live{background:rgba(16,185,129,.1);color:var(--emerald);border:1px solid rgba(16,185,129,.4)}
+.k-build{background:rgba(6,182,212,.09);color:var(--cyan);border:1px solid rgba(6,182,212,.4)}
+.k-plan{background:var(--line-2);color:var(--slate);border:1px solid var(--line)}
+
+/* ---------- forms ---------- */
+.formwrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+.form{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;
+  box-shadow:var(--shadow)}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--slate);margin-bottom:7px}
+.field .opt{text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--slate-2)}
+.field .hint{font-family:var(--f-body);font-size:.81rem;color:var(--slate-2);letter-spacing:0;
+  text-transform:none;margin-top:5px;display:block}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font-family:var(--f-body);
+  font-size:.96rem;padding:12px 13px;color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--r);background:var(--canvas)}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--cyan-b)}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' stroke='%235A6B80' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.telrow{display:grid;grid-template-columns:110px 1fr;gap:9px}
+.consent{display:grid;grid-template-columns:20px 1fr;gap:11px;align-items:start;margin:18px 0 6px;
+  font-size:.86rem;color:var(--slate);line-height:1.55}
+.consent input{margin-top:3px;width:17px;height:17px;accent-color:var(--emerald)}
+.formmsg{margin-top:14px;padding:13px 15px;border-radius:var(--r);font-size:.89rem;display:none}
+.formmsg.show{display:block}
+.formmsg.ok{background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.4);color:#065F46}
+.formmsg.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.cond{display:none}
+.cond.show{display:block}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.counter{font-family:var(--f-display);font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+
+/* ---------- ambassador ---------- */
+.amb{background:var(--navy);color:#E8EEF6;border-radius:var(--r-lg);padding:40px;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.amb h2{color:#fff;margin-bottom:14px}
+.amb p{color:#A9BACD;font-size:.97rem}
+.amb .eyebrow{color:#8FA3BC}
+.amb ul{list-style:none;margin:0;padding:0}
+.amb ul li{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.93rem;
+  display:grid;grid-template-columns:20px 1fr;gap:11px}
+.amb ul li:last-child{border-bottom:none}
+.amb .mk{color:var(--emerald-b);font-family:var(--f-mono);font-size:.79rem}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.share a{font-family:var(--f-mono);font-size:.73rem;padding:8px 13px;border-radius:100px;
+  border:1px solid rgba(255,255,255,.2);color:#CFDCEA;text-decoration:none}
+.share a:hover{border-color:var(--emerald-b);color:#fff}
+
+/* ---------- TOOLS DIRECTORY ---------- */
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:20px}
+.search{position:relative}
+.search input{padding-left:40px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;
+  stroke:var(--slate-2);fill:none;stroke-width:2}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.filt{font-family:var(--f-mono);font-size:.73rem;padding:8px 13px;border:1px solid var(--line);
+  background:var(--paper);color:var(--slate);border-radius:100px;cursor:pointer}
+.filt:hover{border-color:var(--slate-2);color:var(--ink)}
+.filt[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filt .ct{color:var(--slate-2);margin-left:7px}
+.filt[aria-pressed="true"] .ct{color:var(--emerald-b)}
+.toolgroup{margin-bottom:34px}
+.toolgroup h3{font-family:var(--f-mono);font-size:.73rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--slate);padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:16px;
+  display:flex;align-items:center;gap:11px}
+.toolgroup h3 .c{margin-left:auto;color:var(--slate-2);font-weight:400}
+.toolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;
+  display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:border-color .15s ease,transform .15s ease}
+.tool:hover{border-color:var(--emerald-b);transform:translateY(-2px)}
+.tool .tname{font-family:var(--f-display);font-weight:600;font-size:1rem;letter-spacing:-.01em;
+  line-height:1.3;margin-bottom:7px}
+.tool .tdesc{font-size:.87rem;color:var(--slate);line-height:1.55;margin:0 0 14px;flex:1}
+.tool .tfoot{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:.7rem;
+  color:var(--slate-2);border-top:1px solid var(--line-2);padding-top:11px}
+.tool .tpath{color:var(--emerald);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool .tarrow{margin-left:auto;color:var(--slate-2)}
+.tool:hover .tarrow{color:var(--emerald)}
+.noresults{text-align:center;padding:52px 20px;color:var(--slate);font-size:.95rem;
+  border:1px dashed var(--line);border-radius:var(--r-lg)}
+
+/* ---------- DOC PAGES (legal / about) ---------- */
+.dochead{padding:52px 0 30px;border-bottom:1px solid var(--line)}
+.dochead h1{font-size:clamp(2rem,4vw,3rem)}
+.docmeta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.docmeta span{font-family:var(--f-mono);font-size:.71rem;letter-spacing:.08em;color:var(--slate);
+  background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:6px 13px}
+.doclayout{display:grid;grid-template-columns:250px 1fr;gap:52px;padding:44px 0 76px;align-items:start}
+.doctoc{position:sticky;top:88px}
+.doctoc h4{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate-2);margin-bottom:12px}
+.doctoc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+.doctoc li{counter-increment:toc}
+.doctoc a{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:6px 0;font-size:.86rem;
+  color:var(--slate);text-decoration:none;line-height:1.4}
+.doctoc a::before{content:counter(toc,decimal-leading-zero);font-family:var(--f-mono);
+  font-size:.7rem;color:var(--slate-2);padding-top:2px}
+.doctoc a:hover{color:var(--ink)}
+.doc{max-width:74ch}
+.doc h2{font-size:1.32rem;margin:38px 0 12px;scroll-margin-top:88px}
+.doc h2:first-child{margin-top:0}
+.doc h3{font-size:1rem;margin:22px 0 8px}
+.doc p{font-size:1rem;color:var(--ink-2);line-height:1.72}
+.doc ul,.doc ol{padding-left:22px;margin:0 0 1.05em}
+.doc li{font-size:1rem;color:var(--ink-2);line-height:1.72;margin-bottom:8px}
+.doc a{color:var(--emerald)}
+.callout{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--emerald-b);
+  border-radius:var(--r);padding:16px 20px;margin:22px 0}
+.callout p{margin:0;font-size:.94rem;color:var(--ink-2)}
+.callout .kicker{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:7px}
+.doctable{width:100%;border-collapse:collapse;margin:18px 0;font-size:.92rem}
+.doctable th,.doctable td{text-align:left;padding:11px 14px;border:1px solid var(--line);vertical-align:top}
+.doctable th{background:var(--line-2);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--slate);font-weight:600}
+.doctable td{background:var(--paper);color:var(--ink-2)}
+
+/* ---------- footer ---------- */
+.ftr{background:var(--navy);color:#93A7BE;padding:56px 0 28px}
+.ftr-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px;padding-bottom:34px;
+  border-bottom:1px solid rgba(255,255,255,.11)}
+.ftr svg{height:40px;width:auto;margin-bottom:16px}
+.ftr h4{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff;margin:0 0 14px;font-weight:600}
+.ftr ul{list-style:none;margin:0;padding:0}
+.ftr li{margin-bottom:9px}
+.ftr a{color:#93A7BE;text-decoration:none;font-size:.89rem}
+.ftr a:hover{color:#fff}
+.ftr p{font-size:.87rem;line-height:1.6;color:#8399B2}
+.ftr-btm{padding-top:22px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
+  font-size:.79rem;color:#7189A5}
+.ftr-btm .mono{font-size:.73rem;letter-spacing:.05em}
+.legal{margin-top:16px;font-size:.78rem;color:#6B819C;line-height:1.65;max-width:80ch}
+
+/* ---------- responsive ---------- */
+@media (max-width:1040px){
+  .hero-grid,.panel,.formwrap,.amb,.sec-head{grid-template-columns:1fr;gap:28px}
+  .sec-head{align-items:start}
+  .sec-head .lede{max-width:70ch}
+  .g4,.toolgrid{grid-template-columns:repeat(2,1fr)}
+  .tgrid{grid-template-columns:repeat(2,1fr)}
+  .pillars{grid-template-columns:1fr}
+  .ftr-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .status-grid{grid-template-columns:1fr}
+  .doclayout{grid-template-columns:1fr;gap:30px}
+  .doctoc{position:static}
+  .doctoc ol{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
+}
+@media (max-width:780px){
+  body{font-size:16px}
+  .sec{padding:52px 0}
+  .nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--paper);
+    border-bottom:1px solid var(--line);flex-direction:column;padding:12px;gap:2px;margin:0}
+  .nav.open{display:flex}
+  .nav a{padding:12px}
+  .navtoggle{display:block}
+  .hdr .btn-hdr{display:none}
+  .g2,.g3,.g4,.toolgrid{grid-template-columns:1fr}
+  .row2,.toolbar{grid-template-columns:1fr}
+  .amb,.panel{padding:24px}
+  .stage{grid-template-columns:26px 1fr;gap:9px}
+  .stage .st{grid-column:2;justify-self:start;margin-top:5px}
+  .doctoc ol{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .tgrid{grid-template-columns:1fr}
+  .telrow{grid-template-columns:94px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+  .stage{opacity:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="../index.html" aria-label="VentureOS AI home">
+      <svg viewBox="2 -2 438 104" role="img" aria-label="VentureOS AI">
+        <defs>
+          <linearGradient id="gA" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#06B6D4"/>
+          </linearGradient>
+          <linearGradient id="gB" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#8496AA"/><stop offset="100%" stop-color="#CBD5E1"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(4,8) scale(0.78)">
+          <path d="M 15 20 L 55 20 L 85 105 L 45 105 Z" fill="url(#gB)"/>
+          <path d="M 135 20 L 95 20 L 65 105 L 105 105 Z" fill="url(#gB)" opacity=".6"/>
+          <path d="M 75 5 L 105 50 L 87 50 L 87 115 L 63 115 L 63 50 L 45 50 Z" fill="url(#gA)"/>
+          <circle cx="75" cy="-6" r="5" fill="#06B6D4"/>
+        </g>
+        <text x="130" y="80" font-family="Space Grotesk,system-ui,sans-serif" font-size="46" font-weight="700" fill="#0A1020">Venture</text>
+        <g transform="translate(315,38)">
+          <rect width="72" height="46" rx="10" fill="none" stroke="url(#gA)" stroke-width="2.6"/>
+          <text x="36" y="33" font-family="Space Grotesk,system-ui,sans-serif" font-size="28" font-weight="700" fill="#0A1020" text-anchor="middle">OS</text>
+        </g>
+        <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gA)">AI</text>
+      </svg>
+    </a>
+    <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">MENU</button>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="../index.html#why">Why</a>
+      <a href="../index.html#pipeline">How it works</a>
+      <a href="../index.html#features">Platform</a>
+      <a href="../index.html#audiences">Audiences</a>
+      <a href="../tools/index.html">Tools</a>
+      <a href="../about/index.html">About</a>
+      <a href="../index.html#join">Join</a>
+    </nav>
+    <a class="btn btn-primary btn-sm btn-hdr" href="../index.html#join">Join the launch list</a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <div class="dochead">
+      <p class="eyebrow">VentureOS AI</p>
+      <h1>Terms of Use</h1>
+      <div class="docmeta"><span>EFFECTIVE 6 AUGUST 2026</span><span>ENGLAND &amp; WALES</span><span>PRE-LAUNCH</span></div>
+    </div>
+    <div class="doclayout">
+      <nav class="doctoc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ol>
+<li><a href="#s1">Acceptance of terms</a></li>
+<li><a href="#s2">Platform purpose and pre-launch status</a></li>
+<li><a href="#s3">User eligibility</a></li>
+<li><a href="#s4">Account registration and security</a></li>
+<li><a href="#s5">Use of the Platform</a></li>
+<li><a href="#s6">Intellectual property</a></li>
+<li><a href="#s7">Beta outputs and disclaimer</a></li>
+<li><a href="#s8">Limitation of liability</a></li>
+<li><a href="#s9">Indemnification</a></li>
+<li><a href="#s10">Third-party services</a></li>
+<li><a href="#s11">Suspension and termination</a></li>
+<li><a href="#s12">Changes to these terms</a></li>
+<li><a href="#s13">Governing law and jurisdiction</a></li>
+<li><a href="#s14">Contact us</a></li>
+        </ol>
+      </nav>
+      <article class="doc">
+<h2 id="s1">1. Acceptance of terms</h2>
+<p>By accessing or using VentureOS AI (&ldquo;the Platform&rdquo;), you agree to be bound by these Terms of Use and our <a href="../privacy/index.html">Privacy Policy</a>. If you disagree with any part of them, do not use the Platform.</p>
+<h2 id="s2">2. Platform purpose and pre-launch status</h2>
+<p>VentureOS AI is currently a pre-launch and beta-testing platform. Services, features, and outputs are offered for informational and testing purposes only.</p>
+<p>We do not guarantee commercial readiness, regulatory approval, or operational continuity until official launch. Joining the launch list does not create any entitlement to access, and does not oblige us to launch in any particular country or on any particular date.</p>
+<h2 id="s3">3. User eligibility</h2>
+<p>You must be 18 years or older and legally competent to enter a binding agreement. Institutional users must be duly authorised to represent the entity on whose behalf they are acting.</p>
+<h2 id="s4">4. Account registration and security</h2>
+<p>You may be required to register for an account to access certain features. You agree to:</p>
+<ul>
+<li>Provide accurate and current information.</li>
+<li>Maintain the confidentiality of your credentials.</li>
+<li>Notify us immediately of any unauthorised access.</li>
+</ul>
+<p>We may suspend accounts that violate these Terms or applicable law.</p>
+<h2 id="s5">5. Use of the Platform</h2>
+<p>You agree to use the Platform lawfully and only for its intended purpose. You must not:</p>
+<ul>
+<li>Misuse, reverse-engineer, or interfere with the system.</li>
+<li>Upload harmful code or infringing material.</li>
+<li>Use AI-generated outputs for fraudulent, misleading, or illegal activity.</li>
+<li>Scrape, resell, or redistribute the Platform or its outputs as your own service.</li>
+</ul>
+<p>We reserve the right to monitor, restrict, or terminate access where necessary to protect the integrity of the Platform.</p>
+<h2 id="s6">6. Intellectual property</h2>
+<p>All software, algorithms, text, graphics, logos, and designs are the exclusive property of VentureOS AI and its affiliates. This includes the AEEA framework and the Vibe DeCoDeOp&trade; name.</p>
+<p>You retain ownership of content you upload, but grant VentureOS AI a non-exclusive, worldwide licence to use it for Platform operation and improvement. No rights or licences are granted beyond those expressly stated here.</p>
+<h2 id="s7">7. Beta outputs and disclaimer</h2>
+<p>Because VentureOS AI is a pre-launch autonomous system, all content, recommendations, and generated materials &mdash; including business plans, financial models, and legal documents &mdash; are provided &ldquo;as is&rdquo; and for informational purposes only.</p>
+<p>We make no representations or warranties about accuracy, fitness for a particular purpose, or compliance with local law. <strong>Seek independent professional advice before acting on any output</strong>, particularly on legal, tax, accounting, or regulatory matters.</p>
+<h2 id="s8">8. Limitation of liability</h2>
+<p>To the maximum extent permitted by law, VentureOS AI and Sceamdo Technologies Ltd shall not be liable for:</p>
+<ul>
+<li>Indirect, incidental, consequential, or special damages arising from use of, or inability to use, the Platform.</li>
+<li>Loss of data, profits, or reputation.</li>
+<li>Errors or omissions in AI-generated outputs.</li>
+</ul>
+<p>Total liability for any claim shall not exceed &pound;100 or the amount you paid for the service, whichever is greater. Nothing in these Terms excludes liability for death or personal injury caused by negligence, for fraud, or for anything else that cannot lawfully be excluded.</p>
+<h2 id="s9">9. Indemnification</h2>
+<p>You agree to indemnify and hold harmless VentureOS AI, its officers, affiliates, and partners from any claims, damages, or losses arising from your use of the Platform or your violation of these Terms.</p>
+<h2 id="s10">10. Third-party services</h2>
+<p>The Platform may integrate third-party tools &mdash; for example payment processors, AI providers, and government registries. Your use of those services is subject to their own terms and privacy policies.</p>
+<h2 id="s11">11. Suspension and termination</h2>
+<p>We may suspend or terminate access to the Platform at any time without liability if you breach these Terms, or where necessary for maintenance, security, or compliance. You may stop using the Platform at any time and request removal of your data under the <a href="../privacy/index.html">Privacy Policy</a>.</p>
+<h2 id="s12">12. Changes to these terms</h2>
+<p>We may update these Terms periodically. Continued use after changes constitutes acceptance of the revised Terms. Where changes are material, we will notify registered users by email.</p>
+<h2 id="s13">13. Governing law and jurisdiction</h2>
+<p>These Terms are governed by the laws of England and Wales. Any dispute shall be subject to the exclusive jurisdiction of the courts of England and Wales. If you are a consumer resident elsewhere, this does not deprive you of the protection of mandatory consumer law in your country of residence.</p>
+<h2 id="s14">14. Contact us</h2>
+<p>For questions about these Terms:</p>
+<p><strong>Email:</strong> <a href="mailto:legal@ventureosai.com">legal@ventureosai.com</a><br>
+<strong>Postal:</strong> Sceamdo Technologies Ltd, London, United Kingdom</p>
+      </article>
+    </div>
+  </div>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <svg viewBox="2 -2 438 104" role="img" aria-label="VentureOS AI">
+        <defs>
+          <linearGradient id="gC" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#06B6D4"/>
+          </linearGradient>
+          <linearGradient id="gD" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#94A3B8"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(4,8) scale(0.78)">
+          <path d="M 15 20 L 55 20 L 85 105 L 45 105 Z" fill="url(#gD)"/>
+          <path d="M 135 20 L 95 20 L 65 105 L 105 105 Z" fill="url(#gD)" opacity=".6"/>
+          <path d="M 75 5 L 105 50 L 87 50 L 87 115 L 63 115 L 63 50 L 45 50 Z" fill="url(#gC)"/>
+          <circle cx="75" cy="-6" r="5" fill="#06B6D4"/>
+        </g>
+        <text x="130" y="80" font-family="Space Grotesk,system-ui,sans-serif" font-size="46" font-weight="700" fill="#FFFFFF">Venture</text>
+        <g transform="translate(315,38)">
+          <rect width="72" height="46" rx="10" fill="none" stroke="url(#gC)" stroke-width="2.6"/>
+          <text x="36" y="33" font-family="Space Grotesk,system-ui,sans-serif" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="middle">OS</text>
+        </g>
+        <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
+      </svg>
+        <p>The autonomous venture engine. From stated intent to a registered, funded, operating company &mdash; in one conversation.</p>
+        <p class="mono" style="font-size:.73rem;letter-spacing:.08em;color:#7189A5">LAUNCHING IN EN &middot; FR &middot; SW &middot; HI</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="../index.html#why">Why VentureOS AI</a></li>
+          <li><a href="../index.html#pipeline">How it works</a></li>
+          <li><a href="../index.html#features">What it delivers</a></li>
+          <li><a href="../index.html#audiences">Audiences</a></li>
+          <li><a href="../index.html#status">Build status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="../about/index.html">About</a></li>
+          <li><a href="../tools/index.html">Free tools</a></li>
+          <li><a href="mailto:hello@ventureosai.com">Contact</a></li>
+          <li><a href="../index.html#join">Ambassadors</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="../privacy/index.html">Privacy Policy</a></li>
+          <li><a href="../terms/index.html">Terms of Use</a></li>
+          <li><a href="../cookies/index.html">Cookie Policy</a></li>
+          <li><a href="../accessibility/index.html">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      VentureOS AI is a pre-launch platform under active development. It has not yet launched, has not created any ventures, and holds no government or enterprise partnership agreements. All figures presented under &ldquo;design targets&rdquo; are engineering goals, not results. Data submitted through this site is processed under UK GDPR.
+    </div>
+    <div class="ftr-btm">
+      <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>
+      <span class="mono">OPERATED BY SCEAMDO TECHNOLOGIES LTD &middot; LONDON, UK</span>
+    </div>
+  </div>
+</footer>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+(function(){
+  var nt=document.getElementById('navtoggle'), nav=document.getElementById('nav');
+  if(!nt||!nav) return;
+  nt.addEventListener('click',function(){
+    var open=nav.classList.toggle('open');
+    nt.setAttribute('aria-expanded',String(open));
+    nt.textContent=open?'CLOSE':'MENU';
+  });
+  nav.addEventListener('click',function(e){
+    if(e.target.tagName==='A'){nav.classList.remove('open');nt.setAttribute('aria-expanded','false');nt.textContent='MENU';}
+  });
+})();
+</script>
+</body>
+</html>
