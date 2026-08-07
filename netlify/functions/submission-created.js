@@ -10,6 +10,16 @@ const SITE_URL   = process.env.SITE_URL   || 'https://ventureosai.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'VentureOS AI <hello@ventureosai.com>';
 const { RESEND_API_KEY, CONFIRM_SECRET } = process.env;
 
+// Netlify Blobs is meant to configure itself inside functions, but on some sites
+// it does not. If NETLIFY_SITE_ID and NETLIFY_BLOBS_TOKEN are set we pass them
+// explicitly; otherwise we fall back to the automatic wiring.
+const SITE_ID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
+const BLOBS_TOKEN = process.env.NETLIFY_BLOBS_TOKEN;
+const openStore = (opts = {}) =>
+  SITE_ID && BLOBS_TOKEN
+    ? getStore({ name: 'waitlist', siteID: SITE_ID, token: BLOBS_TOKEN, ...opts })
+    : getStore({ name: 'waitlist', ...opts });
+
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -93,7 +103,7 @@ export const handler = async (event) => {
     const sig = crypto.createHmac('sha256', CONFIRM_SECRET).update(id).digest('hex').slice(0, 32);
     const link = `${SITE_URL}/confirm?t=${id}.${sig}`;
 
-    const store = getStore('waitlist');
+    const store = openStore();
     await store.setJSON(`pending/${id}`, {
       ...data,
       email,
