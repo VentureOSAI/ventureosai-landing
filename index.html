@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -721,7 +722,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         </div>
         <div class="card" style="margin-bottom:14px">
           <div class="kicker">What happens next</div>
-          <p><strong>Founders:</strong> a confirmation email you must click, then a notice the week the engine opens in your country. No sequence, no drip campaign.</p>
+          <p><strong>Founders:</strong> a confirmation email you must click &mdash; check spam if it is not in your inbox &mdash; then a notice the week the engine opens in your country. No sequence, no drip campaign.</p>
           <p><strong>Institutions:</strong> a reply from a named person within five working days, with the architecture brief and a proposed scope for a pilot.</p>
         </div>
         <div class="card">
@@ -1135,7 +1136,7 @@ form.addEventListener('submit', function(e){
   }).then(function(res){
     if (!res.ok) throw new Error(res.status);
     form.reset(); applyRole();
-    say('ok','Almost there \u2014 check your inbox. We have sent you a confirmation link, and your registration is not complete until you click it.');
+    say('ok','Almost there \u2014 we have sent you a confirmation link. Your registration is not complete until you click it. Check your spam folder too: we are a new sender, so the first email sometimes lands there.');
   }).catch(function(){
     say('err','That did not send. Check your connection and try again, or email hello@ventureosai.com and we will add you manually.');
   }).then(function(){
