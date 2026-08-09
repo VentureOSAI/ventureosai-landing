@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -132,11 +133,11 @@ var S = new URLSearchParams(location.search).get('s') || 'ok';
 var VIEWS = {
   ok: { kicker:'Confirmed', title:"You're on the list",
     body:"Your email is confirmed and your registration is complete. That's the only email you'll get from us until there's something real to tell you.",
-    actions:'<a class="btn btn-primary" href="../tools/index.html">Use the 39 free tools now</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>',
+    actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools now</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>',
     next:true },
   already: { kicker:'Already confirmed', title:'This one is already done',
     body:"That link has been used, so you're already on the list. Nothing more to do. If you're not sure the registration went through, email hello@ventureosai.com and we'll check.",
-    actions:'<a class="btn btn-primary" href="../tools/index.html">Use the 39 free tools</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' },
+    actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' },
   expired: { kicker:'Link expired', title:'That link has expired',
     body:'Confirmation links last 7 days. Yours has passed that, so the pending record was deleted. Sign up again and a fresh link will arrive in a minute.',
     actions:'<a class="btn btn-primary" href="../index.html#join">Sign up again</a>' },
@@ -157,7 +158,7 @@ if (v.next) document.getElementById('next').innerHTML =
 + '<div class="card"><div class="kicker">What happens next</div><h3>One notice, when it matters</h3>'
 + '<p>We will email you the week the engine opens in your country. No weekly newsletter, no drip sequence.</p></div>'
 + '<div class="card"><div class="kicker">In the meantime</div><h3>The tools are live today</h3>'
-+ '<p>Thirty-nine free calculators, generators and execution agents. No login, no paywall, no catch.</p></div>'
++ '<p>Free calculators, generators and execution agents. No login, no paywall, no catch.</p></div>'
 + '<div class="card"><div class="kicker">Changed your mind</div><h3>Leave whenever you like</h3>'
 + '<p>Email hello@ventureosai.com and we will delete your record within 30 days, as set out in the Privacy Policy.</p></div>'
 + '</div>';
