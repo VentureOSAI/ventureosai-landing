@@ -21,6 +21,7 @@ const openStore = (opts = {}) =>
     ? getStore({ name: 'waitlist', siteID: SITE_ID, token: BLOBS_TOKEN, ...opts })
     : getStore({ name: 'waitlist', ...opts });
 
+
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const go = (status) => ({
@@ -89,8 +90,9 @@ export const handler = async (event) => {
         .map((k) => `<tr><td style="padding:6px 12px;border:1px solid #DCE3EB;font-family:monospace;font-size:12px;color:#5A6B80;">${LABELS[k]}</td><td style="padding:6px 12px;border:1px solid #DCE3EB;font-size:14px;color:#0A1020;">${esc(confirmed[k])}</td></tr>`)
         .join('');
 
-      const isInstitution = confirmed.role && confirmed.role !== 'entrepreneur';
-      const subject = `${isInstitution ? 'PILOT ENQUIRY' : 'Launch list'} — ${confirmed.first_name || ''} ${confirmed.last_name || ''}`.trim();
+      /* Founders subscribe in the app; every form submission is now an
+         institutional or ambassador enquiry, so there is no second branch. */
+      const subject = `PILOT ENQUIRY — ${confirmed.organisation || ''} — ${confirmed.first_name || ''} ${confirmed.last_name || ''}`.replace(/ — +—/g, ' —').trim();
 
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',

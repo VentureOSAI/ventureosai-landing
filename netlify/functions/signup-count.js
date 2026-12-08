@@ -14,6 +14,7 @@ const openStore = (opts = {}) =>
     ? getStore({ name: 'waitlist', siteID: SITE_ID, token: BLOBS_TOKEN, ...opts })
     : getStore({ name: 'waitlist', ...opts });
 
+
 export const handler = async () => {
   try {
     const store = openStore();

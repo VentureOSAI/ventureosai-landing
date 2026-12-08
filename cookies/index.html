@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,6 +38,11 @@
   --cyan-b:#06B6D4;
   --navy:#0B1220;
   --amber:#B45309;
+  /* The action colour for buttons that carry money. White on #10B981
+     measures 2.54:1 against a 4.5:1 requirement; #006E63 measures 6.16:1
+     and matches the app's own CTA, so the two surfaces agree. */
+  --go:#006E63;
+  --go-hover:#005B52;
   --grad:linear-gradient(92deg,var(--emerald-b),var(--cyan-b));
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -89,6 +93,10 @@ p{margin:0 0 1.05em}
 .btn:active{transform:translateY(1px)}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
 .btn-primary:hover{background:#151f36}
+.btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
+.btn-go:hover{background:var(--go-hover)}
+.nav-signin{color:var(--emerald) !important;font-weight:600}
+@media (min-width:781px){.nav-signin{display:none}}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem}
@@ -439,14 +447,16 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">MENU</button>
     <nav class="nav" id="nav" aria-label="Primary">
       <a href="../index.html#why">Why</a>
-      <a href="../index.html#pipeline">How it works</a>
+      <a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a>
       <a href="../index.html#features">Platform</a>
       <a href="../index.html#audiences">Audiences</a>
       <a href="../tools/index.html">Tools</a>
       <a href="../about/index.html">About</a>
-      <a href="../index.html#join">Join</a>
+      <a href="https://app.ventureosai.com/#signin" class="nav-signin">Sign in</a>
     </nav>
-    <a class="btn btn-primary btn-sm btn-hdr" href="../index.html#join">Join the launch list</a>
+    <a class="btn btn-go btn-sm btn-hdr" href="https://app.ventureosai.com/">Start a venture</a>
+    <a class="btn btn-ghost btn-sm btn-hdr" href="https://app.ventureosai.com/#signin">Sign in</a>
   </div>
 </header>
 <main id="main">
@@ -454,54 +464,67 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <div class="dochead">
       <p class="eyebrow">VentureOS AI</p>
       <h1>Cookie Policy</h1>
-      <div class="docmeta"><span>EFFECTIVE 6 AUGUST 2026</span><span>COOKIES SET: NONE</span><span>UK PECR</span></div>
+      <div class="docmeta"><span>EFFECTIVE 29 NOVEMBER 2026</span><span>COOKIES SET: NONE</span><span>LOCALSTORAGE: LISTED IN FULL</span><span>UK PECR</span></div>
     </div>
     <div class="doclayout">
       <nav class="doctoc" aria-label="On this page">
         <h4>On this page</h4>
         <ol>
-<li><a href="#s1">What cookies are</a></li>
-<li><a href="#s2">What this website uses today</a></li>
-<li><a href="#s3">The one third-party request we do make</a></li>
-<li><a href="#s4">What would change if we add analytics</a></li>
-<li><a href="#s5">Cookies on our free tools</a></li>
-<li><a href="#s6">How to control cookies</a></li>
-<li><a href="#s7">Changes and contact</a></li>
+<li><a href="#s1">What this covers</a></li>
+<li><a href="#s2">Cookies: none</a></li>
+<li><a href="#s3">Browser storage the Venture Engine uses</a></li>
+<li><a href="#s4">Third-party requests this site makes</a></li>
+<li><a href="#s5">Our free tools</a></li>
+<li><a href="#s6">What would change if we add analytics</a></li>
+<li><a href="#s7">Controlling storage, and contact</a></li>
         </ol>
       </nav>
       <article class="doc">
-<h2 id="s1">1. What cookies are</h2>
-<p>Cookies are small text files a website stores on your device. They are used to remember preferences, keep you signed in, measure how a site is used, or track you across sites for advertising.</p>
-<p>Similar technologies &mdash; local storage, pixels, and device fingerprinting &mdash; are covered by this policy too, because the rules that apply to them are the same.</p>
-<h2 id="s2">2. What this website uses today</h2>
-<div class="callout"><div class="kicker">Plain answer</div><p>This website sets <strong>no cookies at all</strong>. There is no analytics, no advertising pixel, no session tracking, and no local storage. That is why you have not been shown a cookie banner &mdash; under UK law, one is only required before non-essential cookies are set, and we set none.</p></div>
+<h2 id="s1">1. What this covers</h2>
+<p>Cookies are small text files a website stores on your device. Similar technologies &mdash; local storage, session storage, pixels and device fingerprinting &mdash; are covered here too, because the rules that apply to them are the same.</p>
+<p>This policy covers ventureosai.com, including the Venture Engine. Our free tools at tools.ventureosai.com are separate applications and are covered in section 5.</p>
+<h2 id="s2">2. Cookies: none</h2>
+<div class="callout"><div class="kicker">Plain answer</div><p>This website sets <strong>no cookies at all</strong>. No analytics, no advertising pixel, no session tracking, no third-party tag. That is why you have never been shown a cookie banner &mdash; under UK law one is required before non-essential cookies are set, and we set none.</p></div>
 <table class="doctable">
 <thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead>
 <tbody><tr><td colspan="3">None. This table will be populated if that ever changes.</td></tr></tbody>
 </table>
-<h2 id="s3">3. The one third-party request we do make</h2>
-<p>We load typefaces from Google Fonts. Google Fonts does not set cookies, but the request does disclose your IP address and browser information to Google in order to serve the font files.</p>
-<p>If you would prefer to avoid this, most browser content-blockers will block the request. The site remains fully readable and functional using your device&rsquo;s default typefaces.</p>
-<p>Form submissions are handled by Netlify, our hosting provider, which processes your submission and stores it for us. Netlify does not set cookies on this site.</p>
-<h2 id="s4">4. What would change if we add analytics</h2>
-<p>We may add privacy-respecting analytics to understand which pages are useful. If and when we do:</p>
+<h2 id="s3">3. Browser storage the Venture Engine uses</h2>
+<p>This website &mdash; ventureosai.com &mdash; stores nothing in your browser at all. The Venture Engine, which runs at <code>app.ventureosai.com</code>, uses your browser&rsquo;s <code>localStorage</code> for two things. Neither is a cookie, and neither is transmitted to any server, including ours &mdash; but both are storage on your device, so they are set out here in full.</p>
+<table class="doctable">
+<thead><tr><th>Key</th><th>What it holds</th><th>Why</th><th>Cleared when</th></tr></thead>
+<tbody>
+<tr><td><code>vosai_sub</code></td><td>Your activation code</td><td>So the engine recognises your subscription in this browser without a password. Carries no payment detail.</td><td>You remove it in the engine, or clear site data</td></tr>
+<tr><td><code>vos_intent</code></td><td>The sentence you typed on this site before you were taken to the engine</td><td>So your own words appear in the New venture box rather than an empty one</td><td>Automatically, the moment it is used once</td></tr>
+</tbody></table>
+<p><strong>Both are first-party, functional, and stay on your device.</strong> Neither identifies you to us or to anyone else, and neither is used for analytics or advertising. Under UK PECR this is storage strictly necessary for a service you have actively requested, so it does not require consent &mdash; but you should know it is there, which is why it is listed.</p>
+<p>Your venture itself is not kept in your browser. It is stored on our servers against your subscription, so that it persists between sessions and across devices; the <a href="../privacy/index.html">Privacy Policy</a> sets out what is held and for how long.</p>
+<p>To remove the two items above: clear site data for app.ventureosai.com in your browser settings, or use <strong>Remove from this browser</strong> in the engine, which clears the activation code.</p>
+<h2 id="s4">4. Third-party requests this site makes</h2>
+<table class="doctable">
+<thead><tr><th>Request</th><th>When</th><th>What it discloses</th><th>Sets a cookie?</th></tr></thead>
+<tbody>
+<tr><td>Google Fonts</td><td>Every page</td><td>Your IP address and browser, to serve the typefaces</td><td>No</td></tr>
+<tr><td>Netlify</td><td>Form submissions and engine runs</td><td>Standard server information. Engine traffic is forwarded to the model, not stored.</td><td>No</td></tr>
+<tr><td>Stripe</td><td>Only if you open a payment link</td><td>Handled entirely on Stripe&rsquo;s own domain under their policy</td><td>On their domain, not ours</td></tr>
+</tbody></table>
+<p>A browser content-blocker will stop the Google Fonts request. The site remains fully readable and functional on your device&rsquo;s default typefaces.</p>
+<h2 id="s5">5. Our free tools</h2>
+<p>The tools at <a href="https://tools.ventureosai.com">tools.ventureosai.com</a> are separate applications. Several store an API key in that domain&rsquo;s own <code>localStorage</code> so you do not have to re-enter it. That data stays on your device and is never transmitted to VentureOS AI.</p>
+<p>Clear it by clearing site data for that domain.</p>
+<h2 id="s6">6. What would change if we add analytics</h2>
+<p>We may add privacy-respecting analytics. If we do:</p>
 <ul>
-<li>We will update the table in section 2 before the change goes live.</li>
-<li>If the tool sets any non-essential cookie or stores identifiers on your device, we will show a consent banner and set nothing until you agree.</li>
-<li>Rejecting will be as easy as accepting &mdash; one click, on the same screen, with no dark patterns.</li>
-<li>Strictly necessary cookies, if any are ever needed, do not require consent but will still be listed here.</li>
+<li>The table in section 2 is updated before the change goes live.</li>
+<li>If the tool sets any non-essential cookie or stores an identifier, we show a consent banner and set nothing until you agree.</li>
+<li>Rejecting will be as easy as accepting &mdash; one click, same screen, no dark patterns.</li>
 </ul>
-<h2 id="s5">5. Cookies on our free tools</h2>
-<p>Our free tools at <a href="https://tools.ventureosai.com">tools.ventureosai.com</a> are separate applications. Several of them store your Anthropic API key in your own browser&rsquo;s local storage so you do not have to re-enter it. That data stays on your device and is never transmitted to VentureOS AI servers.</p>
-<p>You can clear it at any time by clearing site data for that domain in your browser settings.</p>
-<h2 id="s6">6. How to control cookies</h2>
-<p>You can block or delete cookies through your browser settings. Instructions are published by each browser vendor under &ldquo;cookies&rdquo; or &ldquo;privacy&rdquo; in their help documentation.</p>
-<p>Blocking all cookies may break functionality on other websites. On this website it will change nothing, because we do not use any.</p>
-<h2 id="s7">7. Changes and contact</h2>
-<p>We will update this policy whenever our use of cookies changes, and revise the effective date at the top of the page.</p>
+<h2 id="s7">7. Controlling storage, and contact</h2>
+<p>You can block or delete cookies and site data through your browser settings; each vendor publishes instructions under &ldquo;cookies&rdquo; or &ldquo;privacy&rdquo;.</p>
+<p>Blocking storage for this site will not break reading it, but the engine will forget your key and your venture on every page load, which makes it impractical to use.</p>
 <p>Questions: <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a><br>
 Sceamdo Technologies Ltd, London, United Kingdom</p>
-      </article>
+</article>
     </div>
   </div>
 </main>
@@ -531,14 +554,14 @@ Sceamdo Technologies Ltd, London, United Kingdom</p>
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
-        <p>The autonomous venture engine. From stated intent to a registered, funded, operating company &mdash; in one conversation.</p>
-        <p class="mono" style="font-size:.73rem;letter-spacing:.08em;color:#7189A5">LAUNCHING IN EN &middot; FR &middot; SW &middot; HI</p>
+        <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
       </div>
       <div>
         <h4>Platform</h4>
         <ul>
           <li><a href="../index.html#why">Why VentureOS AI</a></li>
-          <li><a href="../index.html#pipeline">How it works</a></li>
+          <li><a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a></li>
           <li><a href="../index.html#features">What it delivers</a></li>
           <li><a href="../index.html#audiences">Audiences</a></li>
           <li><a href="../index.html#status">Build status</a></li>
@@ -564,7 +587,8 @@ Sceamdo Technologies Ltd, London, United Kingdom</p>
       </div>
     </div>
     <div class="legal">
-      VentureOS AI is a pre-launch platform under active development. It has not yet launched, has not created any ventures, and holds no government or enterprise partnership agreements. All figures presented under &ldquo;design targets&rdquo; are engineering goals, not results. Data submitted through this site is processed under UK GDPR.
+      VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405 Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+      VentureOS AI prepares company filings for you to submit; it is not an authorised Companies House agent and does not provide legal, tax or financial advice. We build to UK GDPR requirements today; independent security certification (ISO 27001) is a goal and not a current status. Data submitted through this site is processed under UK GDPR.
     </div>
     <div class="ftr-btm">
       <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>

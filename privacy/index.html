@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,6 +38,11 @@
   --cyan-b:#06B6D4;
   --navy:#0B1220;
   --amber:#B45309;
+  /* The action colour for buttons that carry money. White on #10B981
+     measures 2.54:1 against a 4.5:1 requirement; #006E63 measures 6.16:1
+     and matches the app's own CTA, so the two surfaces agree. */
+  --go:#006E63;
+  --go-hover:#005B52;
   --grad:linear-gradient(92deg,var(--emerald-b),var(--cyan-b));
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -89,6 +93,10 @@ p{margin:0 0 1.05em}
 .btn:active{transform:translateY(1px)}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
 .btn-primary:hover{background:#151f36}
+.btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
+.btn-go:hover{background:var(--go-hover)}
+.nav-signin{color:var(--emerald) !important;font-weight:600}
+@media (min-width:781px){.nav-signin{display:none}}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem}
@@ -439,14 +447,16 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">MENU</button>
     <nav class="nav" id="nav" aria-label="Primary">
       <a href="../index.html#why">Why</a>
-      <a href="../index.html#pipeline">How it works</a>
+      <a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a>
       <a href="../index.html#features">Platform</a>
       <a href="../index.html#audiences">Audiences</a>
       <a href="../tools/index.html">Tools</a>
       <a href="../about/index.html">About</a>
-      <a href="../index.html#join">Join</a>
+      <a href="https://app.ventureosai.com/#signin" class="nav-signin">Sign in</a>
     </nav>
-    <a class="btn btn-primary btn-sm btn-hdr" href="../index.html#join">Join the launch list</a>
+    <a class="btn btn-go btn-sm btn-hdr" href="https://app.ventureosai.com/">Start a venture</a>
+    <a class="btn btn-ghost btn-sm btn-hdr" href="https://app.ventureosai.com/#signin">Sign in</a>
   </div>
 </header>
 <main id="main">
@@ -454,106 +464,150 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <div class="dochead">
       <p class="eyebrow">VentureOS AI</p>
       <h1>Privacy Policy</h1>
-      <div class="docmeta"><span>EFFECTIVE 6 AUGUST 2026</span><span>CONTROLLER: SCEAMDO TECHNOLOGIES LTD</span><span>UK GDPR</span></div>
+      <div class="docmeta"><span>EFFECTIVE 29 NOVEMBER 2026</span><span>CONTROLLER: SCEAMDO TECHNOLOGIES LTD</span><span>ICO REGISTERED</span><span>UK GDPR</span></div>
     </div>
     <div class="doclayout">
       <nav class="doctoc" aria-label="On this page">
         <h4>On this page</h4>
         <ol>
 <li><a href="#s1">Introduction</a></li>
-<li><a href="#s2">Information we collect</a></li>
-<li><a href="#s3">How we use your information</a></li>
-<li><a href="#s4">Legal basis for processing (UK &amp; EU GDPR)</a></li>
-<li><a href="#s5">Data retention</a></li>
-<li><a href="#s6">Data security</a></li>
-<li><a href="#s7">International data transfers</a></li>
-<li><a href="#s8">Your rights</a></li>
-<li><a href="#s9">Cookies and tracking</a></li>
-<li><a href="#s10">Third-party links and integrations</a></li>
-<li><a href="#s11">Children&rsquo;s privacy</a></li>
-<li><a href="#s12">Policy updates</a></li>
-<li><a href="#s13">Contact us</a></li>
+<li><a href="#s2">The Venture Engine &mdash; what it does and does not collect</a></li>
+<li><a href="#s3">Information we collect</a></li>
+<li><a href="#s4">How we use your information</a></li>
+<li><a href="#s5">Legal basis for processing (UK GDPR)</a></li>
+<li><a href="#s6">Data retention</a></li>
+<li><a href="#s7">Data security</a></li>
+<li><a href="#s8">Who processes data on our behalf</a></li>
+<li><a href="#s9">Your rights</a></li>
+<li><a href="#s10">Cookies and browser storage</a></li>
+<li><a href="#s11">Third-party links</a></li>
+<li><a href="#s12">Children&rsquo;s privacy</a></li>
+<li><a href="#s13">Policy updates</a></li>
+<li><a href="#s14">Contact us</a></li>
         </ol>
       </nav>
       <article class="doc">
 <h2 id="s1">1. Introduction</h2>
-<p>VentureOS AI (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) respects your privacy and is committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard information when you visit ventureosai.com or interact with our platform, waitlists, or related services (collectively, the &ldquo;Platform&rdquo;).</p>
-<p>VentureOS AI is operated by Sceamdo Technologies Ltd, a company registered in England and Wales. Sceamdo Technologies Ltd is the data controller for the personal data described here.</p>
-<h2 id="s2">2. Information we collect</h2>
+<p>VentureOS AI (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) respects your privacy and is committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose and safeguard information when you visit ventureosai.com, use the Venture Engine, or interact with our tools, institutional enquiry form or related services (collectively, the &ldquo;Platform&rdquo;).</p>
+<p>VentureOS AI is operated by Sceamdo Technologies Ltd, a company registered in England and Wales. Sceamdo Technologies Ltd is the data controller for the personal data described here and is registered with the Information Commissioner&rsquo;s Office.</p>
+<h2 id="s2">2. The Venture Engine &mdash; what it does and does not collect</h2>
+<p>The Venture Engine at ventureosai.com/engine is where most people enter the most information, so it is described first and in full.</p>
+<div class="callout"><div class="kicker">The short version</div><p><strong>Your venture is stored in your browser, not on our servers.</strong> The idea you state, the plan, the brand, the incorporation pack &mdash; all of it is held on your own device. When you run a stage, the text of that stage passes through our server on its way to the model and the answer passes back, and <strong>neither is written down</strong>. We keep a subscription record so the engine knows you have paid. That is all.</p></div>
+
+<h3>Where your venture lives</h3>
+<ul>
+<li>The whole of your venture &mdash; the intent you state, the plan, the figures, the brand, the incorporation pack &mdash; is held in your browser&rsquo;s <code>localStorage</code> on your own device. We hold no copy.</li>
+<li>Clearing your browser&rsquo;s site data for ventureosai.com erases it. There is no copy with us to delete, because there was never a copy with us. <strong>Export your pack before you clear it.</strong></li>
+<li>Any state file you export is written by your browser and stays with you unless you send it somewhere yourself.</li>
+</ul>
+
+<h3>What happens when you run a stage</h3>
+<ul>
+<li>Your browser sends that stage&rsquo;s prompt to a VentureOS AI proxy, which adds our Anthropic API key and forwards it to the model. <strong>The proxy forwards and returns. It does not store the prompt, the response, or any part of your venture</strong> &mdash; the response is streamed straight back to your browser as it arrives.</li>
+<li>Anthropic processes that content as our API customer, under <a href="https://www.anthropic.com/legal/privacy" rel="noopener">their privacy policy</a>. Anthropic does not use content submitted through the API to train its models.</li>
+<li>We log operational failures &mdash; that a call failed and why &mdash; so the service can be kept working. Those logs do not contain your venture content.</li>
+</ul>
+
+<h3>Your subscription record</h3>
+<ul>
+<li>We store a record containing a randomly generated token, your Stripe customer and subscription identifiers, the activation date and a count of runs used in the current month. It contains no venture content and no payment details.</li>
+<li>Payment is taken by Stripe. We never see or hold your card details.</li>
+<li>The token in your browser is the only thing linking that browser to the subscription. It identifies the subscription, not you.</li>
+</ul>
+
+<h3>The free tools</h3>
+<ul>
+<li>Our <a href="../tools/index.html">thirty-four standalone tools</a> need no account and no subscription. Nothing you enter into them is stored by us.</li>
+</ul>
+<h2 id="s3">3. Information we collect</h2>
 <h3>a. Information you provide directly</h3>
 <ul>
-<li>Name, email address, mobile number, country, and role (for example: entrepreneur, government representative).</li>
-<li>Organisation or institution name, and deployment scale, where you tell us you are enquiring on behalf of an organisation.</li>
-<li>Referral code, where you join through an ambassador.</li>
-<li>Login credentials, if and when you create an account.</li>
-<li>Messages, voice, or video inputs submitted to AI agents.</li>
-<li>Any documents or details you upload while using our services.</li>
+<li><strong>Institutional enquiries:</strong> name, email address, mobile number, country and role; organisation name and deployment scale where you enquire on behalf of an organisation; a referral code where you join through an ambassador.</li>
+<li><strong>Correspondence:</strong> anything you send us by email.</li>
+<li><strong>Venture Engine:</strong> see section 2. Your venture content is not collected; a subscription record is.</li>
 </ul>
 <h3>b. Automatically collected data</h3>
 <ul>
-<li>IP address, browser type, device identifiers, operating system, referral source, and site usage statistics.</li>
-<li>Cookies and analytics data, where these are in use. See our <a href="../cookies/index.html">Cookie Policy</a> for exactly what is running today.</li>
+<li>Our hosting provider, Netlify, processes standard server information such as IP address and user agent in order to serve the site. We do not add analytics, advertising or tracking to this.</li>
+<li>Browser storage used by the Venture Engine, described in our <a href="../cookies/index.html">Cookie Policy</a>.</li>
 </ul>
 <h3>c. Third-party sources</h3>
 <ul>
-<li>If you connect through a partner &mdash; for example a government agency, bank, or accelerator &mdash; we may receive basic profile data for verification.</li>
+<li>If you connect through a partner &mdash; a government agency, bank or accelerator &mdash; we may receive basic profile data for verification.</li>
 </ul>
-<div class="callout"><div class="kicker">Current status</div><p>Today this website collects only what you type into the launch-list form. Account creation, AI agent inputs, and document uploads are described here because they will apply once the Platform launches. They are not collected yet.</p></div>
-<h2 id="s3">3. How we use your information</h2>
+<h2 id="s4">4. How we use your information</h2>
 <p>We process your data to:</p>
 <ol>
-<li>Create and manage your account and preferences.</li>
-<li>Provide access to beta or launch-list features.</li>
-<li>Enable communication with our AI assistants and human support team.</li>
-<li>Send updates about platform launches, news, and policy changes.</li>
+<li>Send you the confirmation email you asked for and, once confirmed, tell you when the platform opens in your country.</li>
+<li>Reply to institutional enquiries and correspondence.</li>
+<li>Verify an active subscription and apply the fair-use limit when you run a stage.</li>
+<li>Keep the service secure and working.</li>
 <li>Comply with legal and regulatory obligations.</li>
-<li>Improve product functionality through aggregated analytics and testing.</li>
 </ol>
-<p>We do not sell your personal data, and we do not share it with advertisers.</p>
-<h2 id="s4">4. Legal basis for processing (UK &amp; EU GDPR)</h2>
+<p><strong>We do not sell your personal data, share it with advertisers, or use it to build a profile of you.</strong> We do not use your venture content to train any model, and we could not build a corpus of it if we wanted to, because we do not keep it.</p>
+<h2 id="s5">5. Legal basis for processing (UK GDPR)</h2>
 <table class="doctable">
 <thead><tr><th>Basis</th><th>Applies to</th></tr></thead>
 <tbody>
-<tr><td>Consent</td><td>Launch-list sign-ups and marketing communications. You may withdraw consent at any time.</td></tr>
-<tr><td>Contractual necessity</td><td>Delivering Platform services and beta features you have asked for.</td></tr>
-<tr><td>Legitimate interest</td><td>Security, service improvement, and aggregated analytics.</td></tr>
-<tr><td>Legal obligation</td><td>Where we must retain records for compliance or audit.</td></tr>
+<tr><td>Consent</td><td>Institutional enquiries and the replies you asked for. You may withdraw at any time, and every email carries the means to do so.</td></tr>
+<tr><td>Contractual necessity</td><td>Operating the engine for a subscriber, including verifying the subscription and applying fair use.</td></tr>
+<tr><td>Legitimate interest</td><td>Keeping the service secure and available, and replying to enquiries you send us.</td></tr>
+<tr><td>Legal obligation</td><td>Records we are required to retain, including those relating to payments.</td></tr>
 </tbody></table>
-<h2 id="s5">5. Data retention</h2>
-<p>We retain your data only as long as necessary to provide services, comply with our obligations, and resolve disputes. If you join the launch list and the Platform does not launch in your country within 24 months, we will delete your record.</p>
-<p>You may request deletion of your data at any time by emailing <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. We will action deletion requests within 30 days.</p>
-<h2 id="s6">6. Data security</h2>
-<p>We apply industry-standard encryption in transit, access controls, and secure cloud storage. Access to launch-list data is restricted to named personnel who need it.</p>
-<p>No internet-based platform is completely secure. You acknowledge this residual risk when providing information to us. If a personal data breach occurs that is likely to result in a risk to your rights and freedoms, we will notify the Information Commissioner&rsquo;s Office within 72 hours and notify you where required.</p>
-<h2 id="s7">7. International data transfers</h2>
-<p>Data may be stored or processed outside the United Kingdom. Where it is, we rely on UK International Data Transfer Agreements, the UK Addendum to the EU Standard Contractual Clauses, or an adequacy decision, as appropriate.</p>
-<h2 id="s8">8. Your rights</h2>
-<p>Depending on your jurisdiction, you have the right to:</p>
+<h2 id="s6">6. Data retention</h2>
+<table class="doctable">
+<thead><tr><th>What</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>Institutional enquiry record</td><td>Until you ask us to remove it, or 24 months from your last contact with us</td></tr>
+<tr><td>Unconfirmed enquiry record</td><td>Automatically deleted after 7 days</td></tr>
+<tr><td>Subscription record</td><td>While the subscription is active, then 7 years for accounting purposes</td></tr>
+<tr><td>Venture data &mdash; what you enter and the artefacts the engine produces</td><td>Stored while your subscription is active, so that your ventures persist between sessions and across devices. Deleted within 30 days of your request, and on request when your subscription ends.</td></tr>
+<tr><td>Correspondence</td><td>24 months from the last message</td></tr>
+</tbody></table>
+<p>You may request deletion at any time by emailing <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. We action deletion requests within 30 days.</p>
+<h2 id="s7">7. Data security</h2>
+<p>We apply encryption in transit throughout, access controls, and secure cloud storage. Access to enquiry, subscription and venture data is restricted to named personnel who need it. Venture data is held per subscriber and is not readable across accounts.</p>
+<p>No internet-based platform is completely secure, and you acknowledge that residual risk. If a personal data breach occurs that is likely to result in a risk to your rights and freedoms, we will notify the Information Commissioner&rsquo;s Office within 72 hours and notify you where required.</p>
+<p><strong>What a breach of our infrastructure would expose, stated plainly:</strong> your enquiry or subscription record, and your venture data &mdash; what you entered and the artefacts the engine produced for you. It would not expose your customers&rsquo; card details or your bank access at any point: payment is taken on a payment account in your own name, and card data never reaches our systems.</p>
+<h2 id="s8">8. Who processes data on our behalf</h2>
+<table class="doctable">
+<thead><tr><th>Processor</th><th>What for</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Netlify</td><td>Hosting, form submissions, subscription records</td><td>United States</td></tr>
+<tr><td>Resend</td><td>Confirmation and notification email</td><td>United States</td></tr>
+<tr><td>Stripe</td><td>Payment processing for subscriptions</td><td>United States and Ireland</td></tr>
+<tr><td>Anthropic</td><td>The model behind the engine. Each stage you run is forwarded to them and the answer returned; the returned artefacts are then stored as your venture data.</td><td>United States</td></tr>
+<tr><td>Google Fonts</td><td>Typefaces. The request discloses your IP address to Google; no cookie is set.</td><td>United States</td></tr>
+<tr><td>SiteGround</td><td>Email for our @ventureosai.com addresses</td><td>European Union</td></tr>
+</tbody></table>
+<p>Where data is transferred outside the United Kingdom we rely on UK International Data Transfer Agreements, the UK Addendum to the EU Standard Contractual Clauses, or an adequacy decision, as appropriate.</p>
+<h2 id="s9">9. Your rights</h2>
+<p>Under UK GDPR you have the right to:</p>
 <ul>
-<li>Access the personal data we hold about you.</li>
-<li>Have inaccurate data corrected.</li>
-<li>Have your data erased.</li>
-<li>Restrict or object to processing.</li>
-<li>Withdraw consent at any time, without affecting processing carried out before withdrawal.</li>
-<li>Receive your data in a portable format.</li>
-<li>Lodge a complaint with a supervisory authority. In the UK this is the Information Commissioner&rsquo;s Office (ico.org.uk).</li>
+<li>Access the personal data we hold about you</li>
+<li>Have inaccurate data corrected</li>
+<li>Have your data erased</li>
+<li>Restrict or object to processing</li>
+<li>Withdraw consent at any time, without affecting processing already carried out</li>
+<li>Receive your data in a portable format</li>
+<li>Complain to a supervisory authority &mdash; in the UK, the Information Commissioner&rsquo;s Office at ico.org.uk</li>
 </ul>
-<p>To exercise any of these rights, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. We respond within one month.</p>
-<h2 id="s9">9. Cookies and tracking</h2>
-<div class="callout"><div class="kicker">What is actually running</div><p>This website currently sets <strong>no cookies</strong> and runs <strong>no analytics or advertising trackers</strong>. If that changes, we will publish it in the <a href="../cookies/index.html">Cookie Policy</a> and ask for your consent before any non-essential cookie is set.</p></div>
-<p>Our full <a href="../cookies/index.html">Cookie Policy</a> explains what cookies are, what we would use them for, the one third-party request this site does make, and how to control cookies in your browser.</p>
-<h2 id="s10">10. Third-party links and integrations</h2>
-<p>The Platform may contain links to external sites or tools not operated by us &mdash; including our free tools at tools.ventureosai.com and, in future, payment processors, AI providers, and government registries. We are not responsible for the privacy practices of third parties. Review their policies before providing them with data.</p>
-<h2 id="s11">11. Children&rsquo;s privacy</h2>
-<p>VentureOS AI is not intended for individuals under 18. We do not knowingly collect data from children. If you believe a child has provided us with personal data, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a> and we will delete it.</p>
-<h2 id="s12">12. Policy updates</h2>
-<p>We may update this policy periodically. Revised versions will be posted here with a new effective date. Where changes are material, we will notify launch-list members by email. Continued use of the Platform implies acceptance.</p>
-<h2 id="s13">13. Contact us</h2>
-<p>For privacy questions or data requests:</p>
+<p>To exercise any of these, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. We respond within one month.</p>
+<p>For venture content there is nothing for us to access, correct, port or erase &mdash; it is in your browser, and clearing your site data removes it. To erase a subscription record, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>; we keep it only while the subscription is live and for as long afterwards as our accounting obligations require.</p>
+<h2 id="s10">10. Cookies and browser storage</h2>
+<p>We set no cookies and run no analytics or advertising trackers. The Venture Engine uses your browser&rsquo;s <code>localStorage</code> to hold your API key, your subscription token and your venture in progress, so that a page refresh does not lose your work.</p>
+<p>That storage is first-party, stays on your device, and is not readable by us. Our <a href="../cookies/index.html">Cookie Policy</a> sets it out in full.</p>
+<h2 id="s11">11. Third-party links</h2>
+<p>The Platform links to external sites we do not operate, including Companies House, Anthropic&rsquo;s console and funding providers named in engine output. We are not responsible for their privacy practices. Review their policies before providing them with data.</p>
+<h2 id="s12">12. Children&rsquo;s privacy</h2>
+<p>VentureOS AI is not intended for anyone under 18. We do not knowingly collect data from children. If you believe a child has provided us with personal data, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a> and we will delete it.</p>
+<h2 id="s13">13. Policy updates</h2>
+<p>We update this policy when what we do changes, and revise the effective date above. Where changes are material we notify subscribers and enquirers by email. Continued use implies acceptance.</p>
+<h2 id="s14">14. Contact us</h2>
 <p><strong>Email:</strong> <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a><br>
 <strong>Postal:</strong> Sceamdo Technologies Ltd, London, United Kingdom</p>
-<p>If you are not satisfied with our response, you may complain to the Information Commissioner&rsquo;s Office at ico.org.uk or on 0303 123 1113.</p>
-      </article>
+<p>If you are not satisfied with our response you may complain to the Information Commissioner&rsquo;s Office at ico.org.uk or on 0303 123 1113.</p>
+</article>
     </div>
   </div>
 </main>
@@ -583,14 +637,14 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
-        <p>The autonomous venture engine. From stated intent to a registered, funded, operating company &mdash; in one conversation.</p>
-        <p class="mono" style="font-size:.73rem;letter-spacing:.08em;color:#7189A5">LAUNCHING IN EN &middot; FR &middot; SW &middot; HI</p>
+        <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
       </div>
       <div>
         <h4>Platform</h4>
         <ul>
           <li><a href="../index.html#why">Why VentureOS AI</a></li>
-          <li><a href="../index.html#pipeline">How it works</a></li>
+          <li><a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a></li>
           <li><a href="../index.html#features">What it delivers</a></li>
           <li><a href="../index.html#audiences">Audiences</a></li>
           <li><a href="../index.html#status">Build status</a></li>
@@ -616,7 +670,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       </div>
     </div>
     <div class="legal">
-      VentureOS AI is a pre-launch platform under active development. It has not yet launched, has not created any ventures, and holds no government or enterprise partnership agreements. All figures presented under &ldquo;design targets&rdquo; are engineering goals, not results. Data submitted through this site is processed under UK GDPR.
+      VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405 Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+      VentureOS AI prepares company filings for you to submit; it is not an authorised Companies House agent and does not provide legal, tax or financial advice. We build to UK GDPR requirements today; independent security certification (ISO 27001) is a goal and not a current status. Data submitted through this site is processed under UK GDPR.
     </div>
     <div class="ftr-btm">
       <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>

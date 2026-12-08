@@ -20,6 +20,7 @@ const openStore = (opts = {}) =>
     ? getStore({ name: 'waitlist', siteID: SITE_ID, token: BLOBS_TOKEN, ...opts })
     : getStore({ name: 'waitlist', ...opts });
 
+
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -33,10 +34,10 @@ function emailHtml(firstName, link) {
       <span style="color:#FFFFFF;font-size:13px;letter-spacing:2px;font-family:monospace;">VENTUREOS&nbsp;AI</span>
     </td></tr>
     <tr><td style="padding:32px 24px 8px;">
-      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0A1020;">One click and you're on the list</h1>
+      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0A1020;">One click and your enquiry reaches us</h1>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1E293B;">${hi}</p>
       <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#1E293B;">
-        Thanks for signing up to the VentureOS AI launch list. Confirm your email address and we'll let you know the week the engine opens in your country.
+        Thanks for contacting VentureOS AI. Confirm your email address and your enquiry reaches us &mdash; a named person replies within five working days with the architecture brief and a proposed scope for a pilot.
       </p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
         <tr><td style="background:#0A1020;border-radius:6px;">
@@ -66,9 +67,13 @@ function emailHtml(firstName, link) {
 function emailText(firstName, link) {
   return `${firstName ? 'Hi ' + firstName + ',' : 'Hi,'}
 
-Thanks for signing up to the VentureOS AI launch list.
+Thanks for contacting VentureOS AI.
 
-Confirm your email address to complete your registration:
+Confirm your email address and your enquiry reaches us. A named person
+replies within five working days with the architecture brief and a
+proposed scope for a pilot.
+
+Confirm here:
 ${link}
 
 This link expires in 7 days. If you didn't sign up, ignore this email - we won't contact you again and the record is deleted automatically.
@@ -119,7 +124,7 @@ export const handler = async (event) => {
       body: JSON.stringify({
         from: FROM_EMAIL,
         to: [email],
-        subject: 'Confirm your VentureOS AI launch list signup',
+        subject: 'Confirm your VentureOS AI enquiry',
         html: emailHtml(data.first_name, link),
         text: emailText(data.first_name, link)
       })

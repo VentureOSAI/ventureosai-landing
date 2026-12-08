@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,6 +38,11 @@
   --cyan-b:#06B6D4;
   --navy:#0B1220;
   --amber:#B45309;
+  /* The action colour for buttons that carry money. White on #10B981
+     measures 2.54:1 against a 4.5:1 requirement; #006E63 measures 6.16:1
+     and matches the app's own CTA, so the two surfaces agree. */
+  --go:#006E63;
+  --go-hover:#005B52;
   --grad:linear-gradient(92deg,var(--emerald-b),var(--cyan-b));
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -89,6 +93,10 @@ p{margin:0 0 1.05em}
 .btn:active{transform:translateY(1px)}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
 .btn-primary:hover{background:#151f36}
+.btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
+.btn-go:hover{background:var(--go-hover)}
+.nav-signin{color:var(--emerald) !important;font-weight:600}
+@media (min-width:781px){.nav-signin{display:none}}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem}
@@ -440,14 +448,16 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">MENU</button>
     <nav class="nav" id="nav" aria-label="Primary">
       <a href="../index.html#why">Why</a>
-      <a href="../index.html#pipeline">How it works</a>
+      <a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a>
       <a href="../index.html#features">Platform</a>
       <a href="../index.html#audiences">Audiences</a>
       <a href="../tools/index.html">Tools</a>
       <a href="../about/index.html">About</a>
-      <a href="../index.html#join">Join</a>
+      <a href="https://app.ventureosai.com/#signin" class="nav-signin">Sign in</a>
     </nav>
-    <a class="btn btn-primary btn-sm btn-hdr" href="../index.html#join">Join the launch list</a>
+    <a class="btn btn-go btn-sm btn-hdr" href="https://app.ventureosai.com/">Start a venture</a>
+    <a class="btn btn-ghost btn-sm btn-hdr" href="https://app.ventureosai.com/#signin">Sign in</a>
   </div>
 </header>
 <main id="main">
@@ -487,7 +497,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <p class="lede">These are working proof that the logic behind VentureOS AI produces useful output today. The platform itself takes the same reasoning and carries a venture end to end, without you assembling the pieces yourself.</p>
       </div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn btn-primary" href="../index.html#join">Join the launch list</a>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start a venture &mdash; &pound;99/month</a>
         <a class="btn btn-ghost" href="../index.html#pipeline">See the full pipeline</a>
       </div>
     </div>
@@ -519,14 +529,14 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
-        <p>The autonomous venture engine. From stated intent to a registered, funded, operating company &mdash; in one conversation.</p>
-        <p class="mono" style="font-size:.73rem;letter-spacing:.08em;color:#7189A5">LAUNCHING IN EN &middot; FR &middot; SW &middot; HI</p>
+        <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
       </div>
       <div>
         <h4>Platform</h4>
         <ul>
           <li><a href="../index.html#why">Why VentureOS AI</a></li>
-          <li><a href="../index.html#pipeline">How it works</a></li>
+          <li><a href="../index.html#record">What you get</a>
+      <a href="../index.html#pricing">Pricing</a></li>
           <li><a href="../index.html#features">What it delivers</a></li>
           <li><a href="../index.html#audiences">Audiences</a></li>
           <li><a href="../index.html#status">Build status</a></li>
@@ -552,7 +562,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       </div>
     </div>
     <div class="legal">
-      VentureOS AI is a pre-launch platform under active development. It has not yet launched, has not created any ventures, and holds no government or enterprise partnership agreements. All figures presented under &ldquo;design targets&rdquo; are engineering goals, not results. Data submitted through this site is processed under UK GDPR.
+      VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405 Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+      VentureOS AI prepares company filings for you to submit; it is not an authorised Companies House agent and does not provide legal, tax or financial advice. We build to UK GDPR requirements today; independent security certification (ISO 27001) is a goal and not a current status. Data submitted through this site is processed under UK GDPR.
     </div>
     <div class="ftr-btm">
       <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,6 +39,10 @@ backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 padding:13px 22px;border-radius:var(--r);border:1px solid transparent;text-decoration:none;cursor:pointer}
 .btn-primary{background:var(--ink);color:#fff}
 .btn-primary:hover{background:#151f36}
+.btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
+.btn-go:hover{background:var(--go-hover)}
+.nav-signin{color:var(--emerald) !important;font-weight:600}
+@media (min-width:781px){.nav-signin{display:none}}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem;margin-left:auto}
@@ -85,11 +88,11 @@ display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:.79
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gA)">AI</text>
       </svg></a>
-  <a class="btn btn-primary btn-sm" href="../index.html">Back to the site</a>
+  <a class="btn btn-go btn-sm" href="https://app.ventureosai.com/">Start a venture</a>
 </div></header>
 
 <main id="main"><div class="wrap"><div class="dochead">
-  <p class="eyebrow" id="kicker">Launch list</p>
+  <p class="eyebrow" id="kicker">Enquiry</p>
   <h1 id="title">Confirming&hellip;</h1>
   <p class="lede" id="body" style="margin-top:20px;max-width:60ch"></p>
   <div id="actions" style="display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 20px"></div>
@@ -119,7 +122,7 @@ display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:.79
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
-  <p>The autonomous venture engine. From stated intent to a registered, funded, operating company &mdash; in one conversation.</p>
+  <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
   <p><a href="../index.html">Home</a> &nbsp;&middot;&nbsp; <a href="../tools/index.html">Free tools</a> &nbsp;&middot;&nbsp; <a href="../privacy/index.html">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="../terms/index.html">Terms of Use</a></p>
   <div class="ftr-btm">
     <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>
@@ -131,21 +134,21 @@ display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:.79
 document.getElementById('yr').textContent = new Date().getFullYear();
 var S = new URLSearchParams(location.search).get('s') || 'ok';
 var VIEWS = {
-  ok: { kicker:'Confirmed', title:"You're on the list",
-    body:"Your email is confirmed and your registration is complete. That's the only email you'll get from us until there's something real to tell you.",
+  ok: { kicker:'Confirmed', title:"Your enquiry is confirmed",
+    body:"Your email is confirmed and your enquiry is with us. A named person will reply within five working days with the architecture brief and a proposed scope for a pilot.",
     actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools now</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>',
     next:true },
   already: { kicker:'Already confirmed', title:'This one is already done',
-    body:"That link has been used, so you're already on the list. Nothing more to do. If you're not sure the registration went through, email hello@ventureosai.com and we'll check.",
+    body:"That link has been used, so your enquiry is already with us. Nothing more to do. If you are not sure it came through, email hello@ventureosai.com and we will check.",
     actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' },
   expired: { kicker:'Link expired', title:'That link has expired',
-    body:'Confirmation links last 7 days. Yours has passed that, so the pending record was deleted. Sign up again and a fresh link will arrive in a minute.',
+    body:'Confirmation links last 7 days. Yours has passed that, so the pending record was deleted. Send the enquiry again and a fresh link will arrive in a minute.',
     actions:'<a class="btn btn-primary" href="../index.html#join">Sign up again</a>' },
   invalid: { kicker:'Link not recognised', title:"That link doesn't look right",
-    body:'The link may have been truncated by your email client. Try copying the full URL from the email and pasting it into your browser. If it still fails, sign up again.',
+    body:'The link may have been truncated by your email client. Try copying the full URL from the email and pasting it into your browser. If it still fails, send the enquiry again.',
     actions:'<a class="btn btn-primary" href="../index.html#join">Sign up again</a>' },
   error: { kicker:'Something broke', title:'We could not confirm you just now',
-    body:'This is our fault, not yours. Try the link again in a few minutes. If it keeps failing, email hello@ventureosai.com and we will add you manually.',
+    body:'This is our fault, not yours. Try the link again in a few minutes. If it keeps failing, email hello@ventureosai.com and we will pick it up directly.',
     actions:'<a class="btn btn-ghost" href="mailto:hello@ventureosai.com">Email us</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' }
 };
 var v = VIEWS[S] || VIEWS.error;
@@ -155,10 +158,10 @@ document.getElementById('body').textContent = v.body;
 document.getElementById('actions').innerHTML = v.actions;
 if (v.next) document.getElementById('next').innerHTML =
   '<div class="grid">'
-+ '<div class="card"><div class="kicker">What happens next</div><h3>One notice, when it matters</h3>'
-+ '<p>We will email you the week the engine opens in your country. No weekly newsletter, no drip sequence.</p></div>'
-+ '<div class="card"><div class="kicker">In the meantime</div><h3>The tools are live today</h3>'
-+ '<p>Free calculators, generators and execution agents. No login, no paywall, no catch.</p></div>'
++ '<div class="card"><div class="kicker">What happens next</div><h3>A reply from a named person</h3>'
++ '<p>Within five working days, with the architecture brief and a proposed scope. No sequence, no drip campaign.</p></div>'
++ '<div class="card"><div class="kicker">Not waiting on us</div><h3>The engine is live today</h3>'
++ '<p>Founders can start a venture now at &pound;99 a month, and the standalone tools stay free with no login.</p></div>'
 + '<div class="card"><div class="kicker">Changed your mind</div><h3>Leave whenever you like</h3>'
 + '<p>Email hello@ventureosai.com and we will delete your record within 30 days, as set out in the Privacy Policy.</p></div>'
 + '</div>';

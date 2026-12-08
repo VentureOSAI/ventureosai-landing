@@ -1,17 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>VentureOS AI — The autonomous venture engine</title>
-<meta name="description" content="VentureOS AI turns stated intent into a registered, funding-ready, operating venture. Chat or speak your idea; the system validates, plans, brands, builds, registers, funds, launches and runs it. Join the launch list." />
+<meta name="description" content="VentureOS AI turns a stated intent into a registered, funding-ready, operating venture: validated, planned, branded, built, incorporation pack prepared, funding matched and operations set up in one run. £99 a month. Thirty-four standalone tools free." />
 <meta name="theme-color" content="#F5F7FA" />
 <link rel="canonical" href="https://ventureosai.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="VentureOS AI" />
 <meta property="og:title" content="VentureOS AI — The autonomous venture engine" />
-<meta property="og:description" content="VentureOS AI turns stated intent into a registered, funding-ready, operating venture. Chat or speak your idea; the system validates, plans, brands, builds, registers, funds, launches and runs it. Join the launch list." />
+<meta property="og:description" content="Say what you want to build. Get a company that runs. £99 a month, or £990 a year." />
 <meta property="og:url" content="https://ventureosai.com/" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -39,6 +38,11 @@
   --cyan-b:#06B6D4;
   --navy:#0B1220;
   --amber:#B45309;
+  /* The action colour for buttons that carry money. White on #10B981
+     measures 2.54:1 against a 4.5:1 requirement; #006E63 measures 6.16:1
+     and matches the app's own CTA, so the two surfaces agree. */
+  --go:#006E63;
+  --go-hover:#005B52;
   --grad:linear-gradient(92deg,var(--emerald-b),var(--cyan-b));
   --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -72,11 +76,10 @@ p{margin:0 0 1.05em}
 .muted{color:var(--slate)}
 .mono{font-family:var(--f-mono)}
 
-/* ---------- section rhythm (tightened) ---------- */
+/* ---------- section rhythm ---------- */
 .sec{padding:68px 0;border-top:1px solid var(--line)}
 .sec--plain{border-top:none}
 .sec--tight{padding-top:44px}
-/* two-column head: title left, lede right — uses the horizontal space */
 .sec-head{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:end;margin-bottom:38px}
 .sec-head .lede{margin:0;max-width:52ch}
 .sec-head--solo{display:block}
@@ -89,6 +92,8 @@ p{margin:0 0 1.05em}
 .btn:active{transform:translateY(1px)}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
 .btn-primary:hover{background:#151f36}
+.btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
+.btn-go:hover{background:var(--go-hover)}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem}
@@ -117,7 +122,7 @@ p{margin:0 0 1.05em}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--emerald-b);
   margin-right:10px;box-shadow:0 0 0 4px rgba(16,185,129,.16)}
 
-/* ---------- pipeline console ---------- */
+/* ---------- console ---------- */
 .console{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
   box-shadow:var(--shadow);overflow:hidden}
 .console-bar{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--navy);
@@ -135,19 +140,25 @@ p{margin:0 0 1.05em}
 .chip{font-family:var(--f-mono);font-size:.72rem;padding:6px 11px;border-radius:100px;
   border:1px solid var(--line);background:var(--canvas);color:var(--slate);cursor:pointer}
 .chip:hover{border-color:var(--cyan-b);color:var(--ink)}
-.stages{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line-2)}
-.stage{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:baseline;padding:9px 2px;
-  border-bottom:1px solid var(--line-2);opacity:.4;transition:opacity .3s ease}
-.stage.on{opacity:1}
-.stage .idx{font-family:var(--f-mono);font-size:.71rem;color:var(--slate-2)}
-.stage .nm{font-family:var(--f-mono);font-size:.77rem;font-weight:600;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--ink)}
-.stage .out{display:block;font-family:var(--f-body);font-size:.87rem;color:var(--slate);
-  letter-spacing:0;text-transform:none;font-weight:400;margin-top:2px}
-.stage .st{font-family:var(--f-mono);font-size:.67rem;letter-spacing:.1em;padding:3px 8px;
-  border-radius:100px;border:1px solid var(--line);color:var(--slate-2);white-space:nowrap}
-.stage[data-state="running"] .st{color:var(--cyan);border-color:var(--cyan-b);background:rgba(6,182,212,.07)}
-.stage[data-state="done"] .st{color:var(--emerald);border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+/* The console lists what comes back, not how it is produced. */
+.outs{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line-2)}
+.outs li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;
+  padding:9px 2px;border-bottom:1px solid var(--line-2)}
+.outs .nm{font-size:.92rem;color:var(--ink-2);flex:1;min-width:0}
+.outs li{gap:11px}
+.outs .sn{font-family:var(--f-mono);font-size:.72rem;font-weight:600;color:var(--slate-2);flex:none}
+.outs .nm b{font-weight:600;color:var(--ink)}
+.outs .st{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;padding:3px 8px;flex:none;
+  border-radius:100px;border:1px solid rgba(16,185,129,.45);color:var(--emerald);
+  background:rgba(16,185,129,.08);white-space:nowrap}
+.outs .st--always{border-color:var(--line);color:var(--slate);background:var(--line-2)}
+.outs .sep{padding:14px 2px 7px;border-bottom:1px solid var(--line-2);font-family:var(--f-mono);
+  font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;color:var(--slate-2);display:block}
+.rec dt .num{font-family:var(--f-mono);font-size:.78rem;color:var(--slate-2);margin-right:9px;font-weight:500}
+.record-sub{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate);margin:34px 0 0;padding-bottom:9px;border-bottom:2px solid var(--ink)}
+.nav-signin{color:var(--emerald) !important;font-weight:600}
+@media (min-width:781px){.nav-signin{display:none}}
 .console-foot{padding:13px 18px;background:var(--line-2);border-top:1px solid var(--line);
   font-family:var(--f-mono);font-size:.7rem;line-height:1.6;color:var(--slate)}
 .console-foot b{color:var(--ink-2);font-weight:600}
@@ -164,7 +175,7 @@ p{margin:0 0 1.05em}
   color:var(--slate-2);margin-bottom:11px}
 .card p{margin:8px 0 0;font-size:.92rem;color:var(--slate);line-height:1.6}
 
-/* ---------- why pillars (now 3-up, no dead space) ---------- */
+/* ---------- why pillars ---------- */
 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
   border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .pillar{background:var(--paper);padding:26px 24px}
@@ -172,18 +183,30 @@ p{margin:0 0 1.05em}
 .pillar h3{margin-bottom:8px}
 .pillar p{margin:0;font-size:.92rem;color:var(--slate);line-height:1.6}
 
-/* ---------- targets ---------- */
-.targets-note{display:flex;gap:14px;align-items:flex-start;background:#FFFBEB;border:1px solid #FDE68A;
-  border-radius:var(--r-lg);padding:15px 18px;margin-bottom:22px}
-.targets-note .tag{font-family:var(--f-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;
-  color:var(--amber);flex:none;padding-top:3px;white-space:nowrap}
-.targets-note p{margin:0;font-size:.9rem;color:#78350F}
-.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
-  border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-.tcell{background:var(--paper);padding:22px 20px}
-.tcell .val{font-family:var(--f-display);font-size:1.8rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.tcell .lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--slate);margin-top:7px;line-height:1.5}
+/* ---------- the record: what comes back ---------- */
+.record{border-top:2px solid var(--ink)}
+.rec{display:grid;grid-template-columns:minmax(190px,16rem) 1fr;gap:10px 40px;
+  padding:19px 0;border-bottom:1px solid var(--line)}
+.rec dt{font-family:var(--f-display);font-weight:600;font-size:1.02rem;line-height:1.3;color:var(--ink)}
+.rec dd{margin:0;color:var(--ink-2);font-size:.97rem;line-height:1.58;max-width:62ch}
+.limits{margin-top:30px;border-left:3px solid var(--line);padding-left:22px}
+.limits h3{font-size:1rem;margin-bottom:10px}
+.limits ul{list-style:none;margin:0;padding:0}
+.limits li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:7px 0;
+  font-size:.93rem;color:var(--slate);line-height:1.58}
+.limits .mk{color:var(--slate-2);font-family:var(--f-mono);font-size:.8rem}
+
+/* ---------- pricing ---------- */
+.prices{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:760px}
+.price{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px}
+.price--best{border-color:var(--go);box-shadow:0 0 0 1px var(--go)}
+.price .tier{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:12px}
+.price .amt{font-family:var(--f-display);font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.price .per{font-family:var(--f-body);font-size:.95rem;font-weight:400;color:var(--slate)}
+.price .sub{font-size:.9rem;color:var(--slate);margin:10px 0 18px;min-height:2.9em}
+.price .btn{width:100%}
+.terms{margin-top:22px;font-size:.9rem;color:var(--slate);max-width:62ch}
 
 /* ---------- features ---------- */
 .feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
@@ -213,27 +236,14 @@ p{margin:0 0 1.05em}
 .panel .pid{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;color:var(--slate-2);margin-bottom:11px}
 .panel h3{font-size:1.5rem;line-height:1.16;margin-bottom:11px}
 .panel .pos{font-size:.99rem;color:var(--slate);margin:0}
+.panel .scope{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slate-2);margin:0 0 10px}
 .benes{list-style:none;margin:0;padding:0}
 .benes li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;padding:10px 0;
   border-bottom:1px solid var(--line-2);font-size:.93rem;color:var(--ink-2)}
 .benes li:last-child{border-bottom:none}
 .benes .mk{color:var(--emerald);font-family:var(--f-mono);font-size:.79rem;padding-top:2px}
 .panel .pcta{margin-top:20px}
-
-/* ---------- status ---------- */
-.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.statebox{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-.statebox .hd{font-family:var(--f-mono);font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;
-  padding:12px 20px;border-bottom:1px solid var(--line);color:var(--slate);background:var(--line-2)}
-.statebox ul{list-style:none;margin:0;padding:6px 20px 16px}
-.statebox li{padding:10px 0;border-bottom:1px solid var(--line-2);font-size:.92rem;
-  display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:baseline}
-.statebox li:last-child{border-bottom:none}
-.statebox .k{font-family:var(--f-mono);font-size:.65rem;letter-spacing:.08em;padding:3px 7px;
-  border-radius:100px;text-align:center}
-.k-live{background:rgba(16,185,129,.1);color:var(--emerald);border:1px solid rgba(16,185,129,.4)}
-.k-build{background:rgba(6,182,212,.09);color:var(--cyan);border:1px solid rgba(6,182,212,.4)}
-.k-plan{background:var(--line-2);color:var(--slate);border:1px solid var(--line)}
 
 /* ---------- forms ---------- */
 .formwrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
@@ -263,7 +273,6 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 .cond{display:none}
 .cond.show{display:block}
 .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
-.counter{font-family:var(--f-display);font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1}
 
 /* ---------- ambassador ---------- */
 .amb{background:var(--navy);color:#E8EEF6;border-radius:var(--r-lg);padding:40px;
@@ -365,7 +374,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 .ftr-btm{padding-top:22px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
   font-size:.79rem;color:#7189A5}
 .ftr-btm .mono{font-size:.73rem;letter-spacing:.05em}
-.legal{margin-top:16px;font-size:.78rem;color:#6B819C;line-height:1.65;max-width:80ch}
+.legal{margin-top:16px;font-size:.78rem;color:#6B819C;line-height:1.65;max-width:84ch}
 
 /* ---------- responsive ---------- */
 @media (max-width:1040px){
@@ -373,10 +382,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .sec-head{align-items:start}
   .sec-head .lede{max-width:70ch}
   .g4,.toolgrid{grid-template-columns:repeat(2,1fr)}
-  .tgrid{grid-template-columns:repeat(2,1fr)}
   .pillars{grid-template-columns:1fr}
   .ftr-grid{grid-template-columns:1fr 1fr;gap:28px}
-  .status-grid{grid-template-columns:1fr}
   .doclayout{grid-template-columns:1fr;gap:30px}
   .doctoc{position:static}
   .doctoc ol{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
@@ -390,21 +397,19 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .nav a{padding:12px}
   .navtoggle{display:block}
   .hdr .btn-hdr{display:none}
-  .g2,.g3,.g4,.toolgrid{grid-template-columns:1fr}
+  .g2,.g3,.g4,.toolgrid,.prices{grid-template-columns:1fr}
   .row2,.toolbar{grid-template-columns:1fr}
   .amb,.panel{padding:24px}
-  .stage{grid-template-columns:26px 1fr;gap:9px}
-  .stage .st{grid-column:2;justify-self:start;margin-top:5px}
+  .rec{grid-template-columns:1fr;gap:4px;padding:16px 0}
+  .price .sub{min-height:0}
   .doctoc ol{grid-template-columns:1fr}
 }
 @media (max-width:480px){
-  .tgrid{grid-template-columns:1fr}
   .telrow{grid-template-columns:94px 1fr}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
-  .stage{opacity:1}
 }
 </style>
 </head>
@@ -439,56 +444,57 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">MENU</button>
     <nav class="nav" id="nav" aria-label="Primary">
       <a href="#why">Why</a>
-      <a href="#pipeline">How it works</a>
+      <a href="#record">What you get</a>
+      <a href="#pricing">Pricing</a>
       <a href="#features">Platform</a>
       <a href="#audiences">Audiences</a>
       <a href="tools/index.html">Tools</a>
       <a href="about/index.html">About</a>
-      <a href="#join">Join</a>
+      <a href="https://app.ventureosai.com/#signin" class="nav-signin">Sign in</a>
     </nav>
-    <a class="btn btn-primary btn-sm btn-hdr" href="#join">Join the launch list</a>
+    <a class="btn btn-go btn-sm btn-hdr" href="https://app.ventureosai.com/">Start a venture</a>
+    <a class="btn btn-ghost btn-sm btn-hdr" href="https://app.ventureosai.com/#signin">Sign in</a>
   </div>
 </header>
 <main id="main">
 <div id="top"></div>
 
-<!-- ============ HERO + PIPELINE CONSOLE ============ -->
+<!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">Autonomous venture engine &middot; Pre-launch</p>
+      <p class="eyebrow">Autonomous venture engine</p>
       <h1>Say what you want to build.<br><span class="em">Get a company that runs.</span></h1>
-      <p class="lede">VentureOS AI takes a stated intent &mdash; typed, spoken, or sent over SMS &mdash; and carries it the whole way: validated, planned, branded, built, registered, funding-ready, launched, and operating. One system, one conversation, no handoffs to a human queue.</p>
+      <p class="lede">VentureOS AI takes a stated intent &mdash; typed or spoken &mdash; and carries it the whole way: validated, planned, branded, built, incorporation pack prepared, funding matched, launched and operating. One system, one conversation, no handoffs to a human queue.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#join">Join the launch list</a>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start a venture &mdash; &pound;99/month</a>
         <a class="btn btn-ghost" href="#join">Request an institutional pilot</a>
       </div>
-      <p class="hero-note"><span class="dot"></span>Pre-launch. First deployments targeted in Ghana and the United Kingdom.<br>
-      <a href="tools/index.html" style="color:var(--emerald)">Our free tools are already live</a> &mdash; no login required.</p>
+      <p class="hero-note"><span class="dot"></span>&pound;99 a month or &pound;990 a year. No API key, no per-use billing, no setup fee.<br><a href="tools/index.html" style="color:var(--emerald)">Thirty-four standalone tools are free</a> &mdash; no account, no login required.</p>
     </div>
 
     <div class="console" id="pipeline">
       <div class="console-bar">
         <span class="lamp" aria-hidden="true"></span>
-        <span>VENTURE PIPELINE</span>
-        <span class="right" id="clock">READY</span>
+        <span>VENTURE CONSOLE</span>
+        <span class="right">OPEN</span>
       </div>
       <div class="console-body">
         <p class="intent-label" id="intentlabel">State your intent</p>
         <div class="intent-row">
           <input id="intent" type="text" aria-labelledby="intentlabel"
                  placeholder="A solar repair service in Kumasi" maxlength="90" autocomplete="off" />
-          <button class="btn btn-primary" id="run" type="button">Run</button>
+          <button class="btn btn-go" id="run" type="button">Start</button>
         </div>
         <div class="chips" role="group" aria-label="Example intents">
           <button class="chip" type="button" data-ex="A solar repair service in Kumasi">Solar repair &middot; Kumasi</button>
           <button class="chip" type="button" data-ex="A same-day pharmacy delivery company in Manchester">Pharmacy delivery &middot; Manchester</button>
           <button class="chip" type="button" data-ex="A women-led cassava processing co-operative">Cassava co-op</button>
         </div>
-        <ul class="stages" id="stages"></ul>
+        <ul class="outs" id="outs"></ul>
       </div>
       <div class="console-foot">
-        <b>Preview simulation.</b> This shows the ten stages VentureOS AI executes and the artefact each one produces. It does not create a venture, and no output shown here is drawn from live data. The platform is in pre-launch.
+        <b>Everything above is included in the subscription.</b> Type what you want to build and you are taken straight into the engine with it.
       </div>
     </div>
   </div>
@@ -511,39 +517,66 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       </div>
       <div class="pillar">
         <div class="n">02</div><h3>Compliant where the founder actually stands</h3>
-        <p>Company law, tax registration, and filing obligations are national. The engine carries a jurisdiction model per market, so each venture is built to the incorporation, tax and filing requirements of the country it was created in &mdash; not a generic template with a disclaimer.</p>
+        <p>Company law, tax registration and filing obligations are national, so a generic template with a disclaimer is useless. The United Kingdom is modelled in full today: your statutory dates are computed from your own company&rsquo;s filing facts, read back from the Companies House public register. Further jurisdictions are added one at a time, modelled rather than approximated.</p>
       </div>
       <div class="pillar">
-        <div class="n">03</div><h3>Reachable without a laptop or a language</h3>
-        <p>Chat, voice, and video in. USSD and SMS for the phones most of the world actually holds. Sector-agnostic, and built to run in more than one language from the first national deployment.</p>
+        <div class="n">03</div><h3>Say it rather than type it</h3>
+        <p>Describe the venture out loud in the language you think in, and the engine works from the transcript. Written English is not a requirement for starting a company, and sector knowledge is not either.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ TARGETS ============ -->
-<section class="sec">
+<!-- ============ THE RECORD ============ -->
+<section class="sec" id="record">
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Design targets</p>
-        <h2>What we are building toward</h2>
+        <p class="eyebrow">What comes back</p>
+        <h2>Documents are not a business.</h2>
       </div>
-      <div class="targets-note" style="margin:0">
-        <span class="tag">NOT YET ACHIEVED</span>
-        <p>These are the engineering and deployment targets for the first national rollout. VentureOS AI has not yet launched and has created no ventures. We publish them as targets so partners can hold us to them &mdash; not as results.</p>
+      <p class="lede">So these are not drafts of these things. They are these things &mdash; produced for your venture, in your jurisdiction, and checked before you see them.</p>
+    </div>
+    <dl class="record" id="recordlist"></dl>
+    <p class="record-sub">Running across every step</p>
+    <dl class="record" id="alwayslist" style="border-top:none"></dl>
+
+    <div class="limits">
+      <h3>And what it will not do</h3>
+      <ul>
+        <li><span class="mk">&minus;</span><span>It does not file your incorporation. It prepares the complete pack and you submit it. Once you have filed, your company number is checked against the public register rather than taken from what you typed.</span></li>
+        <li><span class="mk">&minus;</span><span>It does not send investor outreach for you. It writes the materials; pressing send stays your decision.</span></li>
+        <li><span class="mk">&minus;</span><span>It does not take your customers&rsquo; money. Payment is configured on an account in your own name, so the money reaches your bank without passing through ours.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Price</p>
+        <h2>One subscription, the whole chain</h2>
+      </div>
+      <p class="lede">There is one product. Every item above is in it, for every venture you start, with no per-use charge and no setup fee on top.</p>
+    </div>
+    <div class="prices">
+      <div class="price">
+        <div class="tier">Monthly</div>
+        <div class="amt">&pound;99<span class="per"> / month</span></div>
+        <p class="sub">On a twelve-month term. Cancel renewal at any point before the term ends.</p>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start monthly</a>
+      </div>
+      <div class="price price--best">
+        <div class="tier">Yearly &mdash; two months saved</div>
+        <div class="amt">&pound;990<span class="per"> / year</span></div>
+        <p class="sub">The same subscription, paid once. Works out at &pound;82.50 a month.</p>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start yearly</a>
       </div>
     </div>
-    <div class="tgrid">
-      <div class="tcell"><div class="val">90 sec</div><div class="lbl">Intent to registered entity</div></div>
-      <div class="tcell"><div class="val">10,000/day</div><div class="lbl">Venture throughput at national scale</div></div>
-      <div class="tcell"><div class="val">&minus;90%</div><div class="lbl">Cost of starting vs. incumbent route</div></div>
-      <div class="tcell"><div class="val">261</div><div class="lbl">Districts covered in first country</div></div>
-      <div class="tcell"><div class="val">13</div><div class="lbl">Audience segments served</div></div>
-      <div class="tcell"><div class="val">4</div><div class="lbl">Launch languages: EN &middot; FR &middot; SW &middot; HI</div></div>
-      <div class="tcell"><div class="val">SDG</div><div class="lbl">Gender, youth and region-tagged reporting</div></div>
-      <div class="tcell"><div class="val">USSD</div><div class="lbl">Reachable from a feature phone</div></div>
-    </div>
+    <p class="terms">Fair use is four ventures a subscription year, and every one of them stays hosted and operating for as long as you subscribe. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
   </div>
 </section>
 
@@ -555,7 +588,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <p class="eyebrow">The platform</p>
         <h2>What the engine delivers</h2>
       </div>
-      <p class="lede">Eight subsystems, each producing a finished artefact rather than advice about one. <a href="tools/index.html">Our free tools</a> already run pieces of this logic today.</p>
+      <p class="lede">Eight subsystems, each producing a finished artefact rather than advice about one. <a href="tools/index.html">Our free tools</a> run pieces of this logic today.</p>
     </div>
     <div class="grid g4" id="featgrid"></div>
   </div>
@@ -576,75 +609,26 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   </div>
 </section>
 
-<!-- ============ STATUS ============ -->
-<section class="sec" id="status">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Where we actually are</p>
-        <h2>Status, stated plainly</h2>
-      </div>
-      <p class="lede">VentureOS AI is pre-launch. Rather than borrow credibility, here is the honest ledger: what is running today, what is being built, and what is still a plan. It is updated as items move.</p>
-    </div>
-    <div class="status-grid">
-      <div class="statebox">
-        <div class="hd">Shipped and running</div>
-        <ul>
-          <li><span class="k k-live">LIVE</span><span><a href="tools/index.html">Free tools</a> in production &mdash; working software, used today, no login required.</span></li>
-          <li><span class="k k-live">LIVE</span><span>The AEEA framework (AI-Enabled Economic Augmentation) &mdash; the operating doctrine the engine is built on.</span></li>
-          <li><span class="k k-live">LIVE</span><span>Sceamdo Technologies Ltd and Bukkar Ltd &mdash; UK-incorporated operating companies behind the build.</span></li>
-          <li><span class="k k-live">LIVE</span><span>A founder and operator network of roughly 1.2 million members, assembled over a decade.</span></li>
-        </ul>
-      </div>
-      <div class="statebox">
-        <div class="hd">In build / in planning</div>
-        <ul>
-          <li><span class="k k-build">BUILD</span><span>The end-to-end venture pipeline shown above &mdash; stages are being brought online in sequence.</span></li>
-          <li><span class="k k-build">BUILD</span><span>Jurisdiction models for the first two markets: Ghana and the United Kingdom.</span></li>
-          <li><span class="k k-plan">PLAN</span><span>National rollout partnerships. No government agreement is in place; we are not claiming one.</span></li>
-          <li><span class="k k-plan">PLAN</span><span>Independent security certification. We build to GDPR requirements today; ISO 27001 certification is a goal, not a current status.</span></li>
-        </ul>
-      </div>
-    </div>
-    <div class="grid g3" style="margin-top:16px">
-      <div class="card">
-        <div class="kicker">Testimonials</div>
-        <h3>None yet, and we won&rsquo;t invent them</h3>
-        <p>We have no users, so we have no user quotes. This section will fill with named, verifiable people once the first cohort has actually shipped a venture. If you&rsquo;re evaluating a supplier who shows you endorsements at this stage, ask to speak to them.</p>
-      </div>
-      <div class="card">
-        <div class="kicker">Partners &amp; press</div>
-        <h3>No logo wall</h3>
-        <p>We are not displaying media or enterprise logos, because no media outlet has covered us and no enterprise has endorsed us. Anything you see here later will be a relationship we can evidence in writing.</p>
-      </div>
-      <div class="card">
-        <div class="kicker">Diligence</div>
-        <h3>Ask us anything, before you commit</h3>
-        <p>Institutional evaluators &mdash; ministries, banks, DFIs, universities &mdash; can request the architecture brief, the jurisdiction model, and a live walkthrough. Choose the institutional route on the form below.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ JOIN ============ -->
+<!-- ============ JOIN / INSTITUTIONAL ============ -->
 <section class="sec" id="join">
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Launch list</p>
-        <h2>Be in the first cohort</h2>
+        <p class="eyebrow">Institutional deployment</p>
+        <h2>Scope a deployment</h2>
       </div>
-      <p class="lede">Two routes. Founders get access when the engine opens in their country. Institutions get a scoped pilot conversation and the technical brief.</p>
+      <p class="lede">Founders do not need this form &mdash; <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who need a scoped pilot, the architecture brief and a named person to talk to.</p>
     </div>
 
     <div class="formwrap">
       <form class="form" id="waitlist" name="waitlist" method="POST"
             data-netlify="true" netlify-honeypot="bot-field" novalidate>
         <input type="hidden" name="form-name" value="waitlist" />
+        <input type="hidden" name="enquiry_type" value="institutional" />
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="field">
-          <label for="role">I am joining as</label>
+          <label for="role">I am enquiring as</label>
           <select id="role" name="role" required></select>
         </div>
         <div class="row2">
@@ -658,9 +642,13 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
           </div>
         </div>
         <div class="field">
-          <label for="email">Email</label>
+          <label for="email">Work email</label>
           <input id="email" name="email" type="email" autocomplete="email" required />
-          <span class="hint">We send one confirmation email. Confirm it and you&rsquo;re on the list.</span>
+          <span class="hint">We send one confirmation email. Confirm it and your enquiry reaches us.</span>
+        </div>
+        <div class="field">
+          <label for="org" id="orglabel">Organisation or institution</label>
+          <input id="org" name="organisation" type="text" autocomplete="organization" required />
         </div>
         <div class="field">
           <label for="country">Country</label>
@@ -673,11 +661,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <input id="phone" name="phone" type="tel" autocomplete="tel-national" placeholder="7700 900000" />
           </div>
         </div>
-        <div class="field cond" id="c-org">
-          <label for="org" id="orglabel">Organisation</label>
-          <input id="org" name="organisation" type="text" autocomplete="organization" />
-        </div>
-        <div class="field cond" id="c-scale">
+        <div class="field">
           <label for="scale">Deployment scale you&rsquo;re assessing</label>
           <select id="scale" name="deployment_scale">
             <option value="">Select</option>
@@ -687,20 +671,6 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <option>Multi-country</option>
           </select>
         </div>
-        <div class="field cond" id="c-sector">
-          <label for="sector">Sector of the venture you want to start</label>
-          <input id="sector" name="sector" type="text" placeholder="Logistics, agriculture, retail, services&hellip;" />
-        </div>
-        <div class="field cond" id="c-timeline">
-          <label for="timeline">When would you want to start?</label>
-          <select id="timeline" name="timeline">
-            <option value="">Select</option>
-            <option>As soon as it opens</option>
-            <option>Within 3 months</option>
-            <option>Within 12 months</option>
-            <option>Exploring only</option>
-          </select>
-        </div>
         <div class="field">
           <label for="ref">Referral code <span class="opt">(optional)</span></label>
           <input id="ref" name="referral_code" type="text" autocomplete="off" placeholder="e.g. VOSAI-A7K2" />
@@ -708,26 +678,25 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         </div>
         <label class="consent">
           <input type="checkbox" id="consent" name="consent" value="yes" required />
-          <span>I agree that VentureOS AI may contact me about the launch, and I have read the <a href="privacy/index.html">Privacy Policy</a> and <a href="terms/index.html">Terms of Use</a>.</span>
+          <span>I agree that VentureOS AI may contact me about this enquiry, and I have read the <a href="privacy/index.html">Privacy Policy</a> and <a href="terms/index.html">Terms of Use</a>.</span>
         </label>
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px" id="submitbtn">Join the launch list</button>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px" id="submitbtn">Request a pilot conversation</button>
         <div class="formmsg" id="formmsg" role="status" aria-live="polite"></div>
       </form>
 
       <aside>
         <div class="card" style="margin-bottom:14px">
-          <div class="kicker">On the list</div>
-          <div class="counter" id="signupcount">&mdash;</div>
-          <p>Confirmed signups, counted live. Only people who clicked the link in their confirmation email are included &mdash; this number cannot be inflated.</p>
+          <div class="kicker">Diligence</div>
+          <h3>Ask us anything, before you commit</h3>
+          <p>Institutional evaluators &mdash; ministries, banks, DFIs, universities &mdash; can request the architecture brief, the jurisdiction model and a live walkthrough against a venture of your choosing. No logo wall, no borrowed credibility: what we show you is the working system.</p>
         </div>
         <div class="card" style="margin-bottom:14px">
           <div class="kicker">What happens next</div>
-          <p><strong>Founders:</strong> a confirmation email you must click &mdash; check spam if it is not in your inbox &mdash; then a notice the week the engine opens in your country. No sequence, no drip campaign.</p>
-          <p><strong>Institutions:</strong> a reply from a named person within five working days, with the architecture brief and a proposed scope for a pilot.</p>
+          <p>A confirmation email you must click &mdash; check spam if it is not in your inbox. Then a reply from a named person within five working days, with the architecture brief and a proposed scope for a pilot. No sequence, no drip campaign.</p>
         </div>
         <div class="card">
           <div class="kicker">Your data</div>
-          <p>Used only to contact you about VentureOS AI, never sold. Ask us to delete it at any time and we will, within 30 days. Handled under UK GDPR &mdash; see the <a href="privacy/index.html">Privacy Policy</a>.</p>
+          <p>Used only to answer your enquiry, never sold. Ask us to delete it at any time and we will, within 30 days. Handled under UK GDPR &mdash; see the <a href="privacy/index.html">Privacy Policy</a>.</p>
         </div>
       </aside>
     </div>
@@ -741,7 +710,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <div>
         <p class="eyebrow">Ambassadors</p>
         <h2>Bring your region with you</h2>
-        <p>If you run a hub, a cohort, a campus, a branch network, or a constituency, you can bring the people in it onto the list under your own code &mdash; and be credited when the engine opens there.</p>
+        <p>If you run a hub, a cohort, a campus, a branch network or a constituency, you can bring the founders in it onto the engine under your own code &mdash; and be credited for the ventures created there.</p>
         <a class="btn btn-glow" href="#join">Request an ambassador code</a>
         <div class="share">
           <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fventureosai.com" target="_blank" rel="noopener">LinkedIn</a>
@@ -751,9 +720,9 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         </div>
       </div>
       <ul>
-        <li><span class="mk">&rarr;</span><span>A code that tracks everyone who joins through you</span></li>
-        <li><span class="mk">&rarr;</span><span>First access for your cohort when your country opens</span></li>
-        <li><span class="mk">&rarr;</span><span>Named credit on the deployment for your region</span></li>
+        <li><span class="mk">&rarr;</span><span>A code that tracks every founder who starts through you</span></li>
+        <li><span class="mk">&rarr;</span><span>Priority onboarding and a group walkthrough for your cohort</span></li>
+        <li><span class="mk">&rarr;</span><span>Named credit on the ventures created in your region</span></li>
         <li><span class="mk">&rarr;</span><span>Direct line to the build team, not a support queue</span></li>
       </ul>
     </div>
@@ -787,16 +756,16 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
         <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
-        <p class="mono" style="font-size:.73rem;letter-spacing:.08em;color:#7189A5">LAUNCHING IN EN &middot; FR &middot; SW &middot; HI</p>
       </div>
       <div>
         <h4>Platform</h4>
         <ul>
+          <li><a href="https://app.ventureosai.com/">Start a venture</a></li>
           <li><a href="#why">Why VentureOS AI</a></li>
-          <li><a href="#pipeline">How it works</a></li>
+          <li><a href="#record">What you get</a></li>
+          <li><a href="#pricing">Pricing</a></li>
           <li><a href="#features">What it delivers</a></li>
           <li><a href="#audiences">Audiences</a></li>
-          <li><a href="#status">Build status</a></li>
         </ul>
       </div>
       <div>
@@ -805,7 +774,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
           <li><a href="about/index.html">About</a></li>
           <li><a href="tools/index.html">Free tools</a></li>
           <li><a href="mailto:hello@ventureosai.com">Contact</a></li>
-          <li><a href="#join">Ambassadors</a></li>
+          <li><a href="#join">Institutional pilots</a></li>
         </ul>
       </div>
       <div>
@@ -819,7 +788,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       </div>
     </div>
     <div class="legal">
-      VentureOS AI is a pre-launch platform under active development. It has not yet launched, has not created any ventures, and holds no government or enterprise partnership agreements. All figures presented under &ldquo;design targets&rdquo; are engineering goals, not results. Data submitted through this site is processed under UK GDPR.
+      VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405 Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+      VentureOS AI prepares company filings for you to submit; it is not an authorised Companies House agent and does not provide legal, tax or financial advice. We build to UK GDPR requirements today; independent security certification (ISO 27001) is a goal and not a current status. Data submitted through this site is processed under UK GDPR.
     </div>
     <div class="ftr-btm">
       <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>
@@ -828,72 +798,78 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   </div>
 </footer>
 <script>
-/* The counter below is fed live from /api/signup-count, which counts only
-   double-opted-in registrations. Nothing here needs editing. */
+/* The engine lives on its own subdomain. One constant so a move is one edit. */
+var APP = 'https://app.ventureosai.com/';
 
-/* ---------- pipeline console ---------- */
-const STAGES = [
-  ['INTENT',   'Intent captured and scoped'],
-  ['VALIDATE', 'Demand signal, competitor scan, viability score'],
-  ['PLAN',     'Business plan and three-year financial model drafted'],
-  ['BRAND',    'Name, mark, palette and domain resolved'],
-  ['BUILD',    'Site, ordering system and internal tools generated'],
-  ['REGISTER', 'Name check, incorporation filing, tax registration'],
-  ['FUND',     'Funding routes matched, payment rails and account opened'],
-  ['LAUNCH',   'Go-live, first customer channels switched on'],
-  ['OPERATE',  'Invoicing, bookkeeping and statutory filings running'],
-  ['GROW',     'Analytics, funnels and expansion plan under management']
+/* ---------- what comes back, stage by stage ----------
+   The ten steps in the order the engine runs them, because a founder reads
+   the sequence as the shape of the job. One array drives the hero console
+   and the full record below it, so the two can never drift apart. */
+const STEPS = [
+  ['01','Intent',
+   'What you said, turned into executable venture requirements. Say it out loud in the language you think in if you would rather type nothing: the engine works from the transcript, so written English is not a requirement for starting a company.'],
+  ['02','Validate',
+   'Demand, named competitors with their sources, and a valuation by five methods &mdash; with the limits of that valuation written inside the document rather than buried in terms.'],
+  ['03','Plan',
+   'A thirty-three section business plan, a three-statement three-year model, a sixteen-slide deck and a one-pager. Every figure is recalculated in code before you see it, so revenue matches units times price and profit matches revenue minus costs.'],
+  ['04','Brand',
+   'A name checked for availability, a mark, a palette, type, a voice and a domain. A brand kit you can hand to a printer, not a mood board.'],
+  ['05','Build',
+   'A website written for this venture and published at a real address &mdash; responsive, accessible, with ordering, booking or enquiry built in and a contact form that reaches your inbox. Handed over as a bundle you own, alongside a check that the names and marks you are about to use are clear.'],
+  ['06','Register',
+   'A complete, filing-ready incorporation pack for your jurisdiction. You submit it, and once you have, your company number is checked against the Companies House public register rather than taken from what you typed.'],
+  ['07','Fund',
+   'Funding routes tested against the numbers in your own model &mdash; an assessment of what you qualify for, not a list of what exists &mdash; with the applications pre-filled, and mentors, partners and investors matched to the venture.'],
+  ['08','Launch',
+   'Payment configured on an account in your own name, so your customers pay you and the money reaches your bank without passing through ours, with the go-to-market sequence and the launch assets ready to run.'],
+  ['09','Operate',
+   'A chart of accounts, a bookkeeping workbook with live formulas, invoicing, and every date you are obliged to meet &mdash; confirmation statement, annual accounts, corporation tax &mdash; computed from your own company&rsquo;s filing facts, as a calendar you can import. The compliance register is prepared for you to file.'],
+  ['10','Grow',
+   'Analytics, CRM, funnels and branded outbound running as a system rather than sitting as a dashboard, with performance reviewed continuously and the plan revised against what actually happened.']
 ];
-const stagesEl = document.getElementById('stages');
-const clockEl  = document.getElementById('clock');
+
+/* Included, but not belonging to any one step. */
+const ALWAYS = [
+  ['Your own control room',
+   'What is finished, what can run now, and what each step is waiting on &mdash; so you always know the shortest route from here to a trading company.'],
+  ['People you can bring in',
+   'Read-only views for an accountant, a mentor, an investor or a co-founder, each seeing only what their role needs. Payment and identity data is never in them.'],
+  ['A record of every run',
+   'What the engine did, when, and on whose instruction &mdash; including a plain statement of anything regulated that was prepared for you rather than performed on your behalf.']
+];
+
+document.getElementById('outs').innerHTML =
+  STEPS.map(function(x){
+    return '<li><span class="sn">' + x[0] + '</span><span class="nm"><b>' + x[1]
+         + '</b></span><span class="st">INCLUDED</span></li>';
+  }).join('')
+  + '<li><span class="sep">Running across every step</span></li>'
+  + ALWAYS.map(function(a){
+    return '<li><span class="nm">' + a[0] + '</span><span class="st st--always">ALWAYS ON</span></li>';
+  }).join('');
+
+document.getElementById('recordlist').innerHTML = STEPS.map(function(x){
+  return '<div class="rec"><dt><span class="num">' + x[0] + '</span>' + x[1]
+       + '</dt><dd>' + x[2] + '</dd></div>';
+}).join('');
+document.getElementById('alwayslist').innerHTML = ALWAYS.map(function(a){
+  return '<div class="rec"><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>';
+}).join('');
+
+/* ---------- intent hand-off ----------
+   The box is not a simulation. What is typed here is carried to the engine
+   as ?intent=, where it is held and used as the opening instruction. */
 const intentEl = document.getElementById('intent');
 const runBtn   = document.getElementById('run');
-let running = false;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function renderStages(){
-  stagesEl.innerHTML = STAGES.map(function(s,i){
-    return '<li class="stage" data-state="queued">'
-      + '<span class="idx">' + String(i+1).padStart(2,'0') + '</span>'
-      + '<span class="nm">' + s[0] + '<span class="out">' + s[1] + '</span></span>'
-      + '<span class="st">QUEUED</span></li>';
-  }).join('');
+function startVenture(){
+  const idea = (intentEl.value || '').trim().slice(0,90);
+  location.href = idea ? APP + '?intent=' + encodeURIComponent(idea) : APP;
 }
-renderStages();
-
-async function runPipeline(){
-  if (running) return;
-  const idea = (intentEl.value || intentEl.placeholder).trim().slice(0,90);
-  running = true; runBtn.disabled = true; runBtn.textContent = 'Running';
-  renderStages();
-  const items = [].slice.call(stagesEl.querySelectorAll('.stage'));
-  items[0].querySelector('.out').textContent = 'Intent captured: \u201c' + idea + '\u201d';
-  clockEl.textContent = 'EXECUTING';
-  const pause = function(ms){ return new Promise(function(r){ setTimeout(r, reduced ? 0 : ms); }); };
-  for (const li of items){
-    li.classList.add('on');
-    li.dataset.state = 'running';
-    li.querySelector('.st').textContent = 'RUNNING';
-    await pause(360 + Math.random()*220);
-    li.dataset.state = 'done';
-    li.querySelector('.st').textContent = 'DONE';
-    await pause(90);
-  }
-  clockEl.textContent = 'COMPLETE';
-  runBtn.disabled = false; runBtn.textContent = 'Run again';
-  running = false;
-}
-runBtn.addEventListener('click', runPipeline);
-intentEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') runPipeline(); });
+runBtn.addEventListener('click', startVenture);
+intentEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') startVenture(); });
 [].forEach.call(document.querySelectorAll('.chip'), function(c){
-  c.addEventListener('click', function(){ intentEl.value = c.dataset.ex; runPipeline(); });
+  c.addEventListener('click', function(){ intentEl.value = c.dataset.ex; intentEl.focus(); });
 });
-if ('IntersectionObserver' in window){
-  const io = new IntersectionObserver(function(en){
-    if (en[0].isIntersecting){ io.disconnect(); setTimeout(runPipeline, 500); }
-  }, {threshold:.35});
-  io.observe(document.getElementById('pipeline'));
-}
 
 /* ---------- features ---------- */
 const ICONS = {
@@ -907,13 +883,13 @@ const ICONS = {
   agent:'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 14h.01M15 14h.01M9 17.5h6"/>'
 };
 const FEATURES = [
-  ['brain','Smart Validation','Scores the idea against real demand, competition and regulatory feasibility before a penny is spent.'],
-  ['chart','Plan &amp; Financials','An investor-grade business plan and a three-year model, generated from the validated position &mdash; not a template.'],
-  ['cog','Vibe DeCoDeOp&trade; Factory','Builds the actual software: website, ordering, booking, inventory, internal tools. Deployed, not mocked up.'],
-  ['bank','Register &amp; Comply','Name availability, incorporation filing, tax registration and the statutory setup for the founder&rsquo;s jurisdiction.'],
-  ['card','Fund &amp; Operate','Matches funding routes, opens payment rails, connects banking and sets up bookkeeping from day one.'],
+  ['brain','Smart Validation','Scores the idea against real demand, named competitors and regulatory feasibility before a penny is spent.'],
+  ['chart','Plan &amp; Financials','An investor-grade business plan and a three-year model, generated from the validated position and recalculated in code &mdash; not a template.'],
+  ['cog','Vibe DeCoDeOp&trade; Factory','Builds the actual software: website, ordering, booking, inventory, internal tools. Published to a live address and handed over as a bundle you own.'],
+  ['bank','Register &amp; Comply','Name availability, the complete incorporation pack for you to submit, and the tax and statutory setup for your jurisdiction.'],
+  ['card','Fund &amp; Operate','Matches funding routes against your own figures, configures payment and banking in your name, and sets up bookkeeping from day one.'],
   ['trend','Growth Engine','CRM, analytics, funnels and branded outbound &mdash; running as a system rather than sitting as a dashboard.'],
-  ['file','Tax &amp; Filing Engine','Annual accounts, returns and compliance deadlines tracked and filed, so the company stays in good standing.'],
+  ['file','Tax &amp; Filing Engine','Annual accounts, returns and compliance deadlines computed from your company&rsquo;s own filing facts and prepared for submission, so the company stays in good standing.'],
   ['agent','AI Agents','Legal, finance, compliance and marketing agents that act on the venture, not chatbots that describe what you should do.']
 ];
 document.getElementById('featgrid').innerHTML = FEATURES.map(function(f){
@@ -921,60 +897,63 @@ document.getElementById('featgrid').innerHTML = FEATURES.map(function(f){
     + ICONS[f[0]] + '</svg></div><h3>' + f[1] + '</h3><p>' + f[2] + '</p></article>';
 }).join('');
 
-/* ---------- audiences ---------- */
+/* ---------- audiences ----------
+   Institutional entries are written as deployment scope: what a deployment
+   commits to deliver. They are an offer, not a claim about volumes already
+   achieved, and they carry no throughput figures. */
 const AUD = [
-  ['Entrepreneurs','Launch a real business in minutes &mdash; from idea to income',
-   'Your idea becomes a registered, fundable, operating business without tech skills, a consultant, or a queue.',
-   ['Instant idea validation and business planning','Website, brand and business model generated for you','Registration, funding access and compliance handled','Live growth dashboard and an AI operator on the venture'],
-   'Start when it opens in my country'],
+  ['Entrepreneurs','Launch a real business &mdash; from idea to income',
+   'Your idea becomes a registered, fundable, operating business without tech skills, a consultant or a queue.',
+   ['Validation, plan and three-year model produced for your venture','Website, brand and business model built, not described','Incorporation pack prepared, funding routes matched to your figures','Books, statutory calendar and a growth plan running from day one'],
+   'Start a venture', 'app'],
   ['Governments &amp; Policy Makers','Formalise the informal economy at national scale',
-   'Give every citizen a compliant, trackable, fundable route into business &mdash; in every district, at once.',
-   ['Thousands of new formal businesses per day at full deployment','Automated registration, tax and MSME compliance','Live SDG, gender, youth and regional impact reporting','Co-branded district hubs and ecosystem activation'],
-   'Discuss a national rollout'],
+   'Give every citizen a compliant, trackable, fundable route into business &mdash; district by district, on the scope you set.',
+   ['Business creation deployed across the districts in your scope','Registration, tax and MSME compliance prepared automatically','SDG, gender, youth and regional impact reporting','Co-branded district hubs and ecosystem activation'],
+   'Discuss a national rollout', 'join'],
   ['NGOs &amp; Non-Profits','Reach the people your programmes can&rsquo;t currently serve',
    'Deploy business creation to underserved youth, women and rural communities without building anything yourself.',
-   ['Microenterprise creation engine that scales past headcount','AI mentorship, skills routing and job creation','Localised rollout with language support','Gender-inclusive and region-based reporting built in'],
-   'Scope a programme deployment'],
+   ['Microenterprise creation that scales past your headcount','AI mentorship, skills routing and job creation','Localised rollout with language support','Gender-inclusive and region-based reporting built in'],
+   'Scope a programme deployment', 'join'],
   ['Investors','Deal flow that is validated, registered and instrumented',
    'See ventures that already exist as legal entities with live operating data, rather than decks describing intentions.',
-   ['Due diligence data and growth metrics from day one','Investment matching across sector, stage and geography','Generated financial models and pitch materials','Ventures that are compliant before they reach you'],
-   'Request investor access'],
+   ['Diligence data and growth metrics from day one','Investment matching across sector, stage and geography','Financial models and pitch materials produced per venture','Ventures that are compliant before they reach you'],
+   'Request investor access', 'join'],
   ['Academic Institutions','Turn every student into a founder, every campus into an incubator',
    'Coursework, research and capstone projects come out the other side as real registered companies.',
    ['Capstone-to-startup pipeline embedded in the curriculum','Live venture creation instead of simulated exercises','AI agents integrated into teaching','Real business output for grants, credit and placements'],
-   'Enable campus-wide venture creation'],
+   'Enable campus-wide venture creation', 'join'],
   ['Accelerators &amp; Venture Studios','Run more cohorts, in less time, with better output',
    'Generate, validate and operate investment-ready startups in days rather than a twelve-week programme.',
-   ['Auto-validated ideas and build roadmaps','Working MVPs, decks and legal structures','Portfolio dashboard and traction monitoring','Co-brandable startup kits for cohort rollouts'],
-   'Accelerate a cohort'],
+   ['Validated ideas and build roadmaps per founder','Working software, decks and legal structures','Portfolio dashboard and traction monitoring','Co-brandable startup kits for cohort rollouts'],
+   'Accelerate a cohort', 'join'],
   ['Startup Communities','Turn a community into a live venture pipeline',
    'Hubs, coworking spaces and event organisers can produce actual registered startups from a room full of ideas.',
-   ['Onsite and remote venture creation tools','Hyperlocal platform rollouts','Chat, voice and video startup assistant','Community-wide analytics and success metrics'],
-   'Activate your community'],
+   ['Onsite and remote venture creation','Hyperlocal rollouts under your own brand','A startup assistant that takes voice as well as text','Community-wide analytics and success metrics'],
+   'Activate your community', 'join'],
   ['ESOs &amp; Incubators','Deliver full-cycle venture support without full-cycle headcount',
    'Branding, planning, compliance and operations for every founder you support &mdash; automatically.',
    ['AI-coached validation and planning','Logo, site, deck and plan produced per founder','Compliance, tax and operations modules','Outcome-based reporting for your funders'],
-   'Deploy incubation at scale'],
+   'Deploy incubation at scale', 'join'],
   ['Banks &amp; MFIs','Turn customers into entrepreneurs &mdash; with the risk data to match',
    'Offer business creation inside your own app, and lend to registered businesses with observable performance.',
    ['Pre-vetted, registered business customers','KYC, credit and performance logs built in','Branded SME creation and support portals','An ongoing AI advisor for your business clients'],
-   'Integrate into your banking stack'],
-  ['Telecoms &amp; MNOs','Entrepreneurship as a bundled service, on any handset',
-   'Ship venture creation with SIMs, data plans and devices &mdash; reachable over USSD and SMS, not just apps.',
-   ['Mobile-first and feature-phone-capable builder','Airtime and data rewards tied to venture progress','USSD, SMS, voice and app interfaces','Regional rollout and reporting engine'],
-   'Activate SIM-to-startup'],
+   'Integrate into your banking stack', 'join'],
+  ['Telecoms &amp; MNOs','Entrepreneurship as a bundled service',
+   'Ship venture creation with SIMs, data plans and devices, on the interfaces your subscribers already use.',
+   ['Mobile-first venture creation, voice as well as text','Airtime and data rewards tied to venture progress','USSD and SMS interfaces scoped and built per deployment','Regional rollout and reporting'],
+   'Activate SIM-to-startup', 'join'],
   ['DFIs &amp; Donors','Fund infrastructure, not another pilot that ends',
    'Back a system that produces verified, inclusive ventures with measurable SDG outcomes and open reporting.',
-   ['Outcome-based MSME creation at scale','Gender, youth and regional equity targeting','Live dashboards and auditable data logs','Fund, track and reallocate in real time'],
-   'Co-fund national infrastructure'],
+   ['Outcome-based MSME creation on the scope you fund','Gender, youth and regional equity targeting','Live dashboards and auditable data logs','Fund, track and reallocate in real time'],
+   'Co-fund national infrastructure', 'join'],
   ['Corporates &amp; Franchises','Spin out ventures and expand franchise networks automatically',
    'Power supplier development, spinouts and franchise pipelines through a system you configure once.',
    ['Ventures generated against your own criteria','Custom templates, legal packs and branding','Real-time KPI and impact analytics','Talent-to-venture pathways at scale'],
-   'Launch ventures in your value chain'],
+   'Launch ventures in your value chain', 'join'],
   ['Global Development Partners','Build the infrastructure layer for economic participation',
    'Partner on globally scalable, locally compliant infrastructure for inclusive and verifiable economic activity.',
-   ['National systems in every market, run locally','Co-branded agents and toolkits','Trackable SDG, gender and job-creation metrics','A shared public-private delivery platform'],
-   'Partner on global deployment']
+   ['Jurisdiction models built market by market, run locally','Co-branded agents and toolkits','Trackable SDG, gender and job-creation metrics','A shared public-private delivery platform'],
+   'Partner on global deployment', 'join']
 ];
 const strip = document.getElementById('tabstrip'), panels = document.getElementById('panels');
 strip.innerHTML = AUD.map(function(a,i){
@@ -983,13 +962,17 @@ strip.innerHTML = AUD.map(function(a,i){
     + String(i+1).padStart(2,'0') + '</span>' + a[0] + '</button>';
 }).join('');
 panels.innerHTML = AUD.map(function(a,i){
+  const toApp = a[5] === 'app';
+  const href  = toApp ? APP : '#join';
+  const cls   = toApp ? 'btn btn-go' : 'btn btn-primary';
+  const scope = toApp ? 'Included in the subscription' : 'A deployment is scoped with you and includes';
   return '<div class="panel" role="tabpanel" id="panel-'+i+'" aria-labelledby="tab-'+i+'"'
     + (i===0?'':' hidden') + '><div><div class="pid">SEGMENT A'
     + String(i+1).padStart(2,'0') + '</div><h3>' + a[1] + '</h3><p class="pos">' + a[2]
-    + '</p><div class="pcta"><a class="btn btn-primary" href="#join">' + a[4] + '</a></div></div>'
-    + '<ul class="benes">' + a[3].map(function(b){
+    + '</p><div class="pcta"><a class="' + cls + '" href="' + href + '">' + a[4] + '</a></div></div>'
+    + '<div><p class="scope">' + scope + '</p><ul class="benes">' + a[3].map(function(b){
         return '<li><span class="mk">&rarr;</span><span>'+b+'</span></li>'; }).join('')
-    + '</ul></div>';
+    + '</ul></div></div>';
 }).join('');
 const tabs = [].slice.call(strip.querySelectorAll('.tab'));
 function selectTab(i){
@@ -1010,38 +993,41 @@ tabs.forEach(function(t,i){
   });
 });
 
-/* ---------- form ---------- */
+/* ---------- form ----------
+   Founders subscribe; they do not queue. The role list is institutional
+   only, and the form name stays "waitlist" so the existing Netlify Forms
+   wiring and the stored submissions are not orphaned. */
 const ROLES = [
-  ['', 'Select your role', ''],
-  ['entrepreneur','Entrepreneur / founder','individual'],
-  ['government','Government or policy maker','institution'],
-  ['ngo','NGO or non-profit','institution'],
-  ['investor','Investor','institution'],
-  ['academic','University or academic institution','institution'],
-  ['accelerator','Accelerator or venture studio','institution'],
-  ['community','Startup community or ecosystem builder','institution'],
-  ['eso','ESO or incubator','institution'],
-  ['bank','Bank or microfinance institution','institution'],
-  ['telecom','Telecom or mobile network operator','institution'],
-  ['dfi','DFI or donor organisation','institution'],
-  ['corporate','Corporate or franchise group','institution'],
-  ['partner','Global development partner','institution']
+  ['', 'Select your organisation type'],
+  ['government','Government or policy maker'],
+  ['ngo','NGO or non-profit'],
+  ['investor','Investor'],
+  ['academic','University or academic institution'],
+  ['accelerator','Accelerator or venture studio'],
+  ['community','Startup community or ecosystem builder'],
+  ['eso','ESO or incubator'],
+  ['bank','Bank or microfinance institution'],
+  ['telecom','Telecom or mobile network operator'],
+  ['dfi','DFI or donor organisation'],
+  ['corporate','Corporate or franchise group'],
+  ['partner','Global development partner'],
+  ['ambassador','Ambassador &mdash; hub, campus or cohort']
 ];
 const roleSel = document.getElementById('role');
 roleSel.innerHTML = ROLES.map(function(r){
-  return '<option value="'+r[0]+'" data-kind="'+r[2]+'">'+r[1]+'</option>'; }).join('');
+  return '<option value="'+r[0]+'">'+r[1]+'</option>'; }).join('');
 
 const COUNTRIES = [
   ['Ghana','+233'],['United Kingdom','+44'],['Nigeria','+234'],['Kenya','+254'],['India','+91'],
   ['South Africa','+27'],['United States','+1'],['Canada','+1'],['Australia','+61'],['Bangladesh','+880'],
-  ['Brazil','+55'],['Cameroon','+237'],['China','+86'],['C\u00f4te d\u2019Ivoire','+225'],['Egypt','+20'],
+  ['Brazil','+55'],['Cameroon','+237'],['China','+86'],['Côte d’Ivoire','+225'],['Egypt','+20'],
   ['Ethiopia','+251'],['France','+33'],['Germany','+49'],['Indonesia','+62'],['Ireland','+353'],
   ['Italy','+39'],['Jamaica','+1'],['Japan','+81'],['Jordan','+962'],['Malawi','+265'],
   ['Malaysia','+60'],['Mexico','+52'],['Morocco','+212'],['Mozambique','+258'],['Nepal','+977'],
   ['Netherlands','+31'],['New Zealand','+64'],['Pakistan','+92'],['Philippines','+63'],['Poland','+48'],
   ['Portugal','+351'],['Rwanda','+250'],['Saudi Arabia','+966'],['Senegal','+221'],['Sierra Leone','+232'],
   ['Singapore','+65'],['Spain','+34'],['Sri Lanka','+94'],['Sweden','+46'],['Tanzania','+255'],
-  ['Thailand','+66'],['The Gambia','+220'],['T\u00fcrkiye','+90'],['Uganda','+256'],
+  ['Thailand','+66'],['The Gambia','+220'],['Türkiye','+90'],['Uganda','+256'],
   ['United Arab Emirates','+971'],['Vietnam','+84'],['Zambia','+260'],['Zimbabwe','+263'],['Other','+']
 ];
 const cSel = document.getElementById('country'), dSel = document.getElementById('dial');
@@ -1056,44 +1042,11 @@ cSel.addEventListener('change', function(){
   if (o && o.dataset.dial && o.dataset.dial !== '+') dSel.value = o.dataset.dial;
 });
 
-const conds = {
-  org: document.getElementById('c-org'),
-  scale: document.getElementById('c-scale'),
-  sector: document.getElementById('c-sector'),
-  timeline: document.getElementById('c-timeline')
-};
-function applyRole(){
-  const o = roleSel.selectedOptions[0];
-  const kind = o ? o.dataset.kind : '';
-  const inst = kind === 'institution';
-  conds.org.classList.toggle('show', kind !== '');
-  conds.scale.classList.toggle('show', inst);
-  conds.sector.classList.toggle('show', kind === 'individual');
-  conds.timeline.classList.toggle('show', kind === 'individual');
-  document.getElementById('orglabel').textContent = inst ? 'Organisation or institution' : 'Business name, if you have one';
-  document.getElementById('org').required = inst;
-  document.getElementById('submitbtn').textContent = inst ? 'Request a pilot conversation' : 'Join the launch list';
-}
-roleSel.addEventListener('change', applyRole);
-applyRole();
-
 const refParam = new URLSearchParams(location.search).get('ref');
 if (refParam){
   document.getElementById('ref').value = refParam.slice(0,32);
   document.getElementById('refhint').textContent = 'Referral code applied. Your ambassador will be credited.';
 }
-
-const cEl = document.getElementById('signupcount');
-function smallCount(text){ cEl.textContent = text; cEl.style.fontSize = '1.3rem'; }
-smallCount('Counting\u2026');
-fetch('/api/signup-count').then(function(r){ return r.json(); }).then(function(d){
-  if (typeof d.count === 'number' && d.count > 0){
-    cEl.textContent = d.count.toLocaleString('en-GB');
-    cEl.style.fontSize = '';
-  } else {
-    smallCount('Be the first');
-  }
-}).catch(function(){ smallCount('Not yet open'); });
 
 const form = document.getElementById('waitlist');
 const msg = document.getElementById('formmsg');
@@ -1104,8 +1057,8 @@ form.addEventListener('submit', function(e){
   e.preventDefault();
   msg.className = 'formmsg';
 
-  const req = [['role','your role'],['fname','your first name'],['lname','your last name'],
-               ['email','your email'],['country','your country']];
+  const req = [['role','your organisation type'],['fname','your first name'],['lname','your last name'],
+               ['email','your work email'],['org','your organisation'],['country','your country']];
   for (const pair of req){
     const el = document.getElementById(pair[0]);
     if (!el.value.trim()){ say('err','Add ' + pair[1] + ' before submitting.'); el.focus(); return; }
@@ -1113,10 +1066,6 @@ form.addEventListener('submit', function(e){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(document.getElementById('email').value)){
     say('err','That email address is not valid. Check it and submit again.');
     document.getElementById('email').focus(); return;
-  }
-  if (document.getElementById('org').required && !document.getElementById('org').value.trim()){
-    say('err','Institutions need an organisation name so we can route your request.');
-    document.getElementById('org').focus(); return;
   }
   if (!document.getElementById('consent').checked){
     say('err','Tick the consent box so we are allowed to contact you.');
@@ -1128,19 +1077,19 @@ form.addEventListener('submit', function(e){
   fd.append('source', location.pathname + location.search);
   const body = new URLSearchParams(fd).toString();
 
-  btn.disabled = true; btn.textContent = 'Sending\u2026';
+  btn.disabled = true; btn.textContent = 'Sending…';
   fetch('/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body
   }).then(function(res){
     if (!res.ok) throw new Error(res.status);
-    form.reset(); applyRole();
-    say('ok','Almost there \u2014 we have sent you a confirmation link. Your registration is not complete until you click it. Check your spam folder too: we are a new sender, so the first email sometimes lands there.');
+    form.reset();
+    say('ok','Almost there — we have sent you a confirmation link. Your enquiry does not reach us until you click it. Check your spam folder too: we are a new sender, so the first email sometimes lands there.');
   }).catch(function(){
-    say('err','That did not send. Check your connection and try again, or email hello@ventureosai.com and we will add you manually.');
+    say('err','That did not send. Check your connection and try again, or email hello@ventureosai.com and we will pick it up directly.');
   }).then(function(){
-    btn.disabled = false; applyRole();
+    btn.disabled = false; btn.textContent = 'Request a pilot conversation';
   });
 });
 </script>
