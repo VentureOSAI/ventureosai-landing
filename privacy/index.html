@@ -471,7 +471,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <h4>On this page</h4>
         <ol>
 <li><a href="#s1">Introduction</a></li>
-<li><a href="#s2">The Venture Engine &mdash; what it does and does not collect</a></li>
+<li><a href="#s2">The Venture Engine &mdash; what it holds</a></li>
 <li><a href="#s3">Information we collect</a></li>
 <li><a href="#s4">How we use your information</a></li>
 <li><a href="#s5">Legal basis for processing (UK GDPR)</a></li>
@@ -490,27 +490,29 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <h2 id="s1">1. Introduction</h2>
 <p>VentureOS AI (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) respects your privacy and is committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose and safeguard information when you visit ventureosai.com, use the Venture Engine, or interact with our tools, institutional enquiry form or related services (collectively, the &ldquo;Platform&rdquo;).</p>
 <p>VentureOS AI is operated by Sceamdo Technologies Ltd, a company registered in England and Wales. Sceamdo Technologies Ltd is the data controller for the personal data described here and is registered with the Information Commissioner&rsquo;s Office.</p>
-<h2 id="s2">2. The Venture Engine &mdash; what it does and does not collect</h2>
-<p>The Venture Engine at ventureosai.com/engine is where most people enter the most information, so it is described first and in full.</p>
-<div class="callout"><div class="kicker">The short version</div><p><strong>Your venture is stored in your browser, not on our servers.</strong> The idea you state, the plan, the brand, the incorporation pack &mdash; all of it is held on your own device. When you run a stage, the text of that stage passes through our server on its way to the model and the answer passes back, and <strong>neither is written down</strong>. We keep a subscription record so the engine knows you have paid. That is all.</p></div>
+<h2 id="s2">2. The Venture Engine &mdash; what it holds</h2>
+<p>The Venture Engine at <a href="https://app.ventureosai.com/">app.ventureosai.com</a> is where most people enter the most information, so it is described first and in full.</p>
+<div class="callout"><div class="kicker">The short version</div><p><strong>Your venture is stored on our servers, against your subscription.</strong> The intent you state, the plan, the figures, the brand, the incorporation pack &mdash; we hold all of it, so that your work survives closing the tab and is waiting for you on another device. We do not sell it, we do not share it, and we do not train on it. You can have it deleted. Your browser holds only the code that identifies your subscription.</p></div>
 
 <h3>Where your venture lives</h3>
 <ul>
-<li>The whole of your venture &mdash; the intent you state, the plan, the figures, the brand, the incorporation pack &mdash; is held in your browser&rsquo;s <code>localStorage</code> on your own device. We hold no copy.</li>
-<li>Clearing your browser&rsquo;s site data for ventureosai.com erases it. There is no copy with us to delete, because there was never a copy with us. <strong>Export your pack before you clear it.</strong></li>
-<li>Any state file you export is written by your browser and stays with you unless you send it somewhere yourself.</li>
+<li>Your venture &mdash; the intent you state and every artefact the engine produces from it &mdash; is stored on our infrastructure, held against your subscription and not readable from any other account.</li>
+<li>Your browser holds two things and no more: the activation code that identifies your subscription, and, briefly, any intent you typed on ventureosai.com before being taken to the engine. Our <a href="../cookies/index.html">Cookie Policy</a> lists both and says when each is cleared.</li>
+<li>You can export the whole pack from the engine at any time. Exported files are written by your browser and stay with you unless you send them somewhere yourself.</li>
+<li>Clearing your browser&rsquo;s site data removes your activation code, not your venture. To remove the venture itself, ask us &mdash; see section 6.</li>
 </ul>
 
-<h3>What happens when you run a stage</h3>
+<h3>What happens when you run a step</h3>
 <ul>
-<li>Your browser sends that stage&rsquo;s prompt to a VentureOS AI proxy, which adds our Anthropic API key and forwards it to the model. <strong>The proxy forwards and returns. It does not store the prompt, the response, or any part of your venture</strong> &mdash; the response is streamed straight back to your browser as it arrives.</li>
+<li>The engine assembles that step&rsquo;s instructions on our server, sends them to Anthropic&rsquo;s API with our key, and stores the artefact that comes back as part of your venture. The instructions themselves are never sent to your browser.</li>
 <li>Anthropic processes that content as our API customer, under <a href="https://www.anthropic.com/legal/privacy" rel="noopener">their privacy policy</a>. Anthropic does not use content submitted through the API to train its models.</li>
-<li>We log operational failures &mdash; that a call failed and why &mdash; so the service can be kept working. Those logs do not contain your venture content.</li>
+<li>We keep a record of each run &mdash; which step, when, and whether it succeeded &mdash; so that your progress survives, fair use can be applied, and anything the engine prepared rather than performed on your behalf can be shown to you plainly.</li>
+<li>We log operational failures &mdash; that a call failed and why &mdash; so the service can be kept working.</li>
 </ul>
 
 <h3>Your subscription record</h3>
 <ul>
-<li>We store a record containing a randomly generated token, your Stripe customer and subscription identifiers, the activation date and a count of runs used in the current month. It contains no venture content and no payment details.</li>
+<li>We store a record containing a randomly generated token, your Stripe customer and subscription identifiers, the activation date and a count of runs used in the current month. It contains no payment details.</li>
 <li>Payment is taken by Stripe. We never see or hold your card details.</li>
 <li>The token in your browser is the only thing linking that browser to the subscription. It identifies the subscription, not you.</li>
 </ul>
@@ -524,7 +526,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <ul>
 <li><strong>Institutional enquiries:</strong> name, email address, mobile number, country and role; organisation name and deployment scale where you enquire on behalf of an organisation; a referral code where you join through an ambassador.</li>
 <li><strong>Correspondence:</strong> anything you send us by email.</li>
-<li><strong>Venture Engine:</strong> see section 2. Your venture content is not collected; a subscription record is.</li>
+<li><strong>Venture Engine:</strong> the venture content you enter and the artefacts produced from it, plus a subscription record. See section 2.</li>
 </ul>
 <h3>b. Automatically collected data</h3>
 <ul>
@@ -538,13 +540,13 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <h2 id="s4">4. How we use your information</h2>
 <p>We process your data to:</p>
 <ol>
-<li>Send you the confirmation email you asked for and, once confirmed, tell you when the platform opens in your country.</li>
+<li>Send you the confirmation email you asked for.</li>
 <li>Reply to institutional enquiries and correspondence.</li>
-<li>Verify an active subscription and apply the fair-use limit when you run a stage.</li>
+<li>Verify an active subscription, apply the fair-use limit, and store and return your venture so your work persists between sessions.</li>
 <li>Keep the service secure and working.</li>
 <li>Comply with legal and regulatory obligations.</li>
 </ol>
-<p><strong>We do not sell your personal data, share it with advertisers, or use it to build a profile of you.</strong> We do not use your venture content to train any model, and we could not build a corpus of it if we wanted to, because we do not keep it.</p>
+<p><strong>We do not sell your personal data, share it with advertisers, or use it to build a profile of you.</strong> We do not use your venture content to train any model, and we do not pass it to anyone else to train on.</p>
 <h2 id="s5">5. Legal basis for processing (UK GDPR)</h2>
 <table class="doctable">
 <thead><tr><th>Basis</th><th>Applies to</th></tr></thead>
@@ -573,7 +575,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <table class="doctable">
 <thead><tr><th>Processor</th><th>What for</th><th>Where</th></tr></thead>
 <tbody>
-<tr><td>Netlify</td><td>Hosting, form submissions, subscription records</td><td>United States</td></tr>
+<tr><td>Netlify</td><td>Hosting, form submissions, subscription records and venture data</td><td>United States</td></tr>
 <tr><td>Resend</td><td>Confirmation and notification email</td><td>United States</td></tr>
 <tr><td>Stripe</td><td>Payment processing for subscriptions</td><td>United States and Ireland</td></tr>
 <tr><td>Anthropic</td><td>The model behind the engine. Each stage you run is forwarded to them and the answer returned; the returned artefacts are then stored as your venture data.</td><td>United States</td></tr>
@@ -593,9 +595,9 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <li>Complain to a supervisory authority &mdash; in the UK, the Information Commissioner&rsquo;s Office at ico.org.uk</li>
 </ul>
 <p>To exercise any of these, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. We respond within one month.</p>
-<p>For venture content there is nothing for us to access, correct, port or erase &mdash; it is in your browser, and clearing your site data removes it. To erase a subscription record, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>; we keep it only while the subscription is live and for as long afterwards as our accounting obligations require.</p>
+<p>These rights cover your venture content as well as your enquiry and subscription records. You can export a venture yourself from the engine at any time, which satisfies portability immediately. To access, correct or erase a venture, or to erase a subscription record, email <a href="mailto:privacy@ventureosai.com">privacy@ventureosai.com</a>. A subscription record is kept while the subscription is live and for as long afterwards as our accounting obligations require.</p>
 <h2 id="s10">10. Cookies and browser storage</h2>
-<p>We set no cookies and run no analytics or advertising trackers. The Venture Engine uses your browser&rsquo;s <code>localStorage</code> to hold your API key, your subscription token and your venture in progress, so that a page refresh does not lose your work.</p>
+<p>We set no cookies and run no analytics or advertising trackers. The Venture Engine uses your browser&rsquo;s <code>localStorage</code> for two things only: the activation code that identifies your subscription, and, briefly, an intent typed on this site before you were taken to the engine. Your venture itself is not kept in your browser &mdash; it is stored on our servers, as section 2 sets out.</p>
 <p>That storage is first-party, stays on your device, and is not readable by us. Our <a href="../cookies/index.html">Cookie Policy</a> sets it out in full.</p>
 <h2 id="s11">11. Third-party links</h2>
 <p>The Platform links to external sites we do not operate, including Companies House, Anthropic&rsquo;s console and funding providers named in engine output. We are not responsible for their privacy practices. Review their policies before providing them with data.</p>
@@ -647,7 +649,6 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <a href="../index.html#pricing">Pricing</a></li>
           <li><a href="../index.html#features">What it delivers</a></li>
           <li><a href="../index.html#audiences">Audiences</a></li>
-          <li><a href="../index.html#status">Build status</a></li>
         </ul>
       </div>
       <div>
@@ -655,7 +656,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <ul>
           <li><a href="../about/index.html">About</a></li>
           <li><a href="../tools/index.html">Free tools</a></li>
-          <li><a href="mailto:hello@ventureosai.com">Contact</a></li>
+          <li><a href="../index.html#join">Contact</a></li>
           <li><a href="../index.html#join">Ambassadors</a></li>
         </ul>
       </div>
