@@ -90,6 +90,7 @@ p{margin:0 0 1.05em}
   font-size:.96rem;font-weight:600;padding:13px 22px;border-radius:var(--r);border:1px solid transparent;
   cursor:pointer;text-decoration:none;transition:transform .14s ease,background .14s ease,border-color .14s ease}
 .btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(10,16,32,.18)}
 .btn-primary:hover{background:#151f36}
 .btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
@@ -467,7 +468,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <h1>Say what you want to build.<br><span class="em">Get a company that runs.</span></h1>
       <p class="lede">VentureOS AI takes a stated intent &mdash; in chat, by voice, or from a video you record &mdash; and carries it the whole way: validated, planned, branded, built, incorporation pack prepared, funding matched, launched and operating. One system, one conversation, no handoffs to a human queue, in whatever country you are building in.</p>
       <div class="hero-cta">
-        <a class="btn btn-go" href="https://app.ventureosai.com/">Start a venture &mdash; &pound;99/month</a>
+        <button class="btn btn-go" type="button" disabled>Start a venture &mdash; &pound;99/month</button>
         <a class="btn btn-ghost" href="#join">Request an institutional pilot</a>
       </div>
       <p class="hero-note"><span class="dot"></span>&pound;99 a month or &pound;990 a year. No API key, no per-use billing, no setup fee.<br><a href="tools/index.html" style="color:var(--emerald)">Thirty-four standalone tools are free</a> &mdash; no account, no login required.</p>
@@ -567,13 +568,13 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="tier">Monthly</div>
         <div class="amt">&pound;99<span class="per"> / month</span></div>
         <p class="sub">On a twelve-month term. Cancel renewal at any point before the term ends.</p>
-        <a class="btn btn-go" href="https://app.ventureosai.com/">Start monthly</a>
+        <button class="btn btn-go" type="button" disabled>Start monthly</button>
       </div>
       <div class="price price--best">
         <div class="tier">Yearly &mdash; two months saved</div>
         <div class="amt">&pound;990<span class="per"> / year</span></div>
         <p class="sub">The same subscription, paid once. Works out at &pound;82.50 a month.</p>
-        <a class="btn btn-go" href="https://app.ventureosai.com/">Start yearly</a>
+        <button class="btn btn-go" type="button" disabled>Start yearly</button>
       </div>
     </div>
     <p class="terms">Fair use is four ventures a subscription year, and every one of them stays hosted and operating for as long as you subscribe. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
