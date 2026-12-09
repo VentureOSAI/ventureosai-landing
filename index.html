@@ -197,8 +197,6 @@ p{margin:0 0 1.05em}
 .limits .mk{color:var(--slate-2);font-family:var(--f-mono);font-size:.8rem}
 
 /* ---------- pricing ---------- */
-.msg-closed{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--amber);
-  border-radius:var(--r);padding:14px 18px;margin:0 0 20px;max-width:760px;font-size:.95rem;color:var(--ink-2)}
 .prices{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:760px}
 .price{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px}
 .price--best{border-color:var(--go);box-shadow:0 0 0 1px var(--go)}
@@ -454,7 +452,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <a href="about/index.html">About</a>
       <a href="https://app.ventureosai.com/#signin" class="nav-signin">Sign in</a>
     </nav>
-    <a class="btn btn-ghost btn-sm btn-hdr" href="tools/index.html">Free tools</a>
+    <a class="btn btn-go btn-sm btn-hdr" href="https://app.ventureosai.com/">Start a venture</a>
     <a class="btn btn-ghost btn-sm btn-hdr" href="https://app.ventureosai.com/#signin">Sign in</a>
   </div>
 </header>
@@ -469,12 +467,10 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <h1>Say what you want to build.<br><span class="em">Get a company that runs.</span></h1>
       <p class="lede">VentureOS AI takes a stated intent &mdash; in chat, by voice, or from a video you record &mdash; and carries it the whole way: validated, planned, branded, built, incorporation pack prepared, funding matched, launched and operating. One system, one conversation, no handoffs to a human queue, in whatever country you are building in.</p>
       <div class="hero-cta">
-        <a class="btn btn-go" href="tools/index.html">Browse the free tools</a>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start a venture &mdash; &pound;99/month</a>
         <a class="btn btn-ghost" href="#join">Request an institutional pilot</a>
       </div>
-      <p class="hero-note"><span class="dot"></span>Subscriptions are not open yet: the engine is being run start to finish, in English
-        and in other languages, before it is sold to anyone. <a href="#pricing" style="color:var(--emerald)">What it will cost</a>.<br>
-        The thirty-four standalone tools are live now &mdash; no account, no login required.</p>
+      <p class="hero-note"><span class="dot"></span>&pound;99 a month or &pound;990 a year. No API key, no per-use billing, no setup fee.<br><a href="tools/index.html" style="color:var(--emerald)">Thirty-four standalone tools are free</a> &mdash; no account, no login required.</p>
     </div>
 
     <div class="console" id="pipeline">
@@ -571,20 +567,14 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="tier">Monthly</div>
         <div class="amt">&pound;99<span class="per"> / month</span></div>
         <p class="sub">On a twelve-month term. Cancel renewal at any point before the term ends.</p>
-        <span class="btn btn-ghost" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Not open yet</span>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start monthly</a>
       </div>
       <div class="price price--best">
         <div class="tier">Yearly &mdash; two months saved</div>
         <div class="amt">&pound;990<span class="per"> / year</span></div>
         <p class="sub">The same subscription, paid once. Works out at &pound;82.50 a month.</p>
-        <span class="btn btn-ghost" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Not open yet</span>
+        <a class="btn btn-go" href="https://app.ventureosai.com/">Start yearly</a>
       </div>
-    </div>
-    <div class="msg-closed">
-      <b>Subscriptions are not open yet.</b> The engine is being run end to end, in English and in other
-      languages, before anyone is charged for it. These are the prices it will open at. The
-      <a href="tools/index.html">thirty-four tools</a> are live and free in the meantime, and institutions can
-      <a href="#join">scope a deployment</a> now.
     </div>
     <p class="terms">Fair use is four ventures a subscription year, and every one of them stays hosted and operating for as long as you subscribe. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
   </div>
@@ -627,7 +617,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <p class="eyebrow">Institutional deployment</p>
         <h2>Scope a deployment</h2>
       </div>
-      <p class="lede">Founders do not need this form &mdash; the engine opens to subscriptions shortly and the <a href="tools/index.html">free tools</a> are live now. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who need a scoped pilot, the architecture brief and a named person to talk to. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.</p>
+      <p class="lede">Founders do not need this form &mdash; <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who need a scoped pilot, the architecture brief and a named person to talk to. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.</p>
     </div>
 
     <div class="formwrap">
@@ -770,7 +760,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <div>
         <h4>Platform</h4>
         <ul>
-          <li><a href="tools/index.html">Free tools</a></li>
+          <li><a href="https://app.ventureosai.com/">Start a venture</a></li>
           <li><a href="#why">Why VentureOS AI</a></li>
           <li><a href="#record">What you get</a></li>
           <li><a href="#pricing">Pricing</a></li>
@@ -915,7 +905,7 @@ const AUD = [
   ['Entrepreneurs','Launch a real business &mdash; from idea to income',
    'Your idea becomes a registered, fundable, operating business without tech skills, a consultant or a queue.',
    ['Validation, plan and three-year model produced for your venture','Website, brand and business model built, not described','Incorporation pack prepared, funding routes matched to your figures','Books, statutory calendar and a growth plan running from day one'],
-   'Browse the free tools', 'tools'],
+   'Start a venture', 'app'],
   ['Governments &amp; Policy Makers','Formalise the informal economy at national scale',
    'Give every citizen a compliant, trackable, fundable route into business &mdash; district by district, on the scope you set.',
    ['Business creation deployed across the districts in your scope','Registration, tax and MSME compliance prepared automatically','SDG, gender, youth and regional impact reporting','Co-branded district hubs and ecosystem activation'],
@@ -973,7 +963,7 @@ strip.innerHTML = AUD.map(function(a,i){
 }).join('');
 panels.innerHTML = AUD.map(function(a,i){
   const toApp = a[5] === 'app';
-  const href  = a[5] === 'tools' ? 'tools/index.html' : toApp ? APP : '#join';
+  const href  = toApp ? APP : '#join';
   const cls   = toApp ? 'btn btn-go' : 'btn btn-primary';
   const scope = toApp ? 'Included in the subscription' : 'A deployment is scoped with you and includes';
   return '<div class="panel" role="tabpanel" id="panel-'+i+'" aria-labelledby="tab-'+i+'"'
