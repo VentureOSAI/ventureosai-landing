@@ -199,7 +199,8 @@ p{margin:0 0 1.05em}
 
 /* ---------- pricing ---------- */
 .prices{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:760px}
-.price{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px}
+.price{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;
+  display:flex;flex-direction:column}
 .price--best{border-color:var(--go);box-shadow:0 0 0 1px var(--go)}
 .price .tier{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
   color:var(--slate);margin-bottom:12px}
@@ -208,6 +209,50 @@ p{margin:0 0 1.05em}
 .price .sub{font-size:.9rem;color:var(--slate);margin:10px 0 18px;min-height:2.9em}
 .price .btn{width:100%}
 .terms{margin-top:22px;font-size:.9rem;color:var(--slate);max-width:62ch}
+
+/* Six tiers. Three across, so Core sits in the middle of the top row where
+   the eye lands first, and the two scoped tiers share the bottom row. */
+.prices--six{grid-template-columns:repeat(3,1fr);max-width:none}
+.price--quiet{background:var(--canvas)}
+.price .amt--word{font-size:1.55rem;letter-spacing:-.01em}
+/* margin-bottom:auto pushes the buttons to the foot of every card, so a
+   row of tiers lines up however many points each one lists. */
+.price .incl{list-style:none;margin:0 0 auto;padding:0 0 18px;font-size:.88rem;color:var(--ink-2)}
+.price .incl li{padding:5px 0 5px 16px;position:relative;line-height:1.5}
+.price .incl li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--slate-2)}
+.price .btn+.btn{margin-top:8px}
+
+/* ---------- the arithmetic ---------- */
+/* The stage chain, set as one continuous line rather than ten numbered
+   cards: the point being made is that it is a chain, not a list. */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:0 0 6px;
+  font-family:var(--f-display);font-size:1.06rem;font-weight:600;color:var(--ink)}
+.chain span{padding:3px 0}
+.chain i{font-style:normal;color:var(--slate-2);padding:0 5px}
+.chain--always{font-size:.97rem;font-weight:500;color:var(--ink-2);margin-top:4px}
+.chain--always i{color:var(--line)}
+
+/* The whole argument is one number getting smaller, so the table carries it
+   and everything around it stays quiet. */
+.perv{margin-top:34px;border-top:2px solid var(--ink);max-width:560px}
+.perv table{width:100%;border-collapse:collapse}
+.perv th,.perv td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid var(--line)}
+.perv th:last-child,.perv td:last-child{text-align:right;padding-right:0}
+.perv th{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--slate);font-weight:600}
+.perv td{font-size:1rem;color:var(--ink-2)}
+.perv td:first-child{font-family:var(--f-mono);color:var(--slate);width:8ch}
+.perv tr:last-child td{border-bottom:none;color:var(--ink);font-weight:600}
+/* Only the per-venture figure grows. The left column staying the same size,
+   and the same number, is the whole point being made. */
+.perv tr:last-child td:last-child{font-family:var(--f-display);font-size:1.9rem;
+  font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.perv .fig{font-variant-numeric:tabular-nums}
+.perv-note{margin:16px 0 0;font-size:.9rem;color:var(--slate);max-width:64ch}
+.stack{margin-top:30px;border-left:3px solid var(--line);padding-left:22px}
+.stack h3{font-size:1rem;margin:0 0 10px}
+.stack p{margin:0 0 10px;color:var(--ink-2);font-size:.97rem;line-height:1.58;max-width:64ch}
+.stack p:last-child{margin-bottom:0}
 
 /* ---------- features ---------- */
 .feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
@@ -382,8 +427,9 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .hero-grid,.panel,.formwrap,.amb,.sec-head{grid-template-columns:1fr;gap:28px}
   .sec-head{align-items:start}
   .sec-head .lede{max-width:70ch}
-  .g4,.toolgrid{grid-template-columns:repeat(2,1fr)}
+  .g4,.toolgrid,.prices--six{grid-template-columns:repeat(2,1fr)}
   .pillars{grid-template-columns:1fr}
+  .chain{font-size:1rem}
   .ftr-grid{grid-template-columns:1fr 1fr;gap:28px}
   .doclayout{grid-template-columns:1fr;gap:30px}
   .doctoc{position:static}
@@ -403,6 +449,11 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .amb,.panel{padding:24px}
   .rec{grid-template-columns:1fr;gap:4px;padding:16px 0}
   .price .sub{min-height:0}
+  /* Wrapped, the middle dots strand at line ends and read like typos.
+     One capability per line instead. */
+  .chain--always{display:block}
+  .chain--always span{display:block;padding:2px 0}
+  .chain--always i{display:none}
   .doctoc ol{grid-template-columns:1fr}
 }
 @media (max-width:480px){
@@ -553,31 +604,137 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   </div>
 </section>
 
+<!-- ============ THE ARITHMETIC ============ -->
+<section class="sec" id="arithmetic">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">The arithmetic</p>
+        <h2>Stop buying the pieces.</h2>
+      </div>
+      <p class="lede">Starting a business the ordinary way means buying validation in one place, planning in another, branding in a third, then a website, then formation, then investor materials, then something to run it all on. Every one is another price, another login, and another join that only you can make.</p>
+    </div>
+
+    <div class="chain">
+      <span>Intent</span><i>&rarr;</i><span>Validate</span><i>&rarr;</i><span>Plan</span><i>&rarr;</i><span>Brand</span><i>&rarr;</i><span>Build</span><i>&rarr;</i><span>Register</span><i>&rarr;</i><span>Fund</span><i>&rarr;</i><span>Launch</span><i>&rarr;</i><span>Operate</span><i>&rarr;</i><span>Grow</span>
+    </div>
+    <div class="chain chain--always">
+      <span>Your own control room</span><i>&middot;</i><span>People you can bring in</span><i>&middot;</i><span>A record of every run</span><i>&middot;</i><span>Venture hosting</span>
+    </div>
+
+    <div class="perv">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ventures</th>
+            <th scope="col">What the year costs</th>
+            <th scope="col">Cost per venture</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>One</td><td class="fig">&pound;990</td><td class="fig">&pound;990.00</td></tr>
+          <tr><td>Two</td><td class="fig">&pound;990</td><td class="fig">&pound;495.00</td></tr>
+          <tr><td>Three</td><td class="fig">&pound;990</td><td class="fig">&pound;330.00</td></tr>
+          <tr><td>Four</td><td class="fig">&pound;990</td><td class="fig">&pound;247.50</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="perv-note">The subscription does not move. Fair use is four ventures a subscription year, so the fourth costs the same as the first &mdash; nothing. Start all four and the engine works out at &pound;247.50 a venture, which is &pound;20.63 a month each.</p>
+
+    <div class="stack">
+      <h3>The assembled version is not the cheap version</h3>
+      <p>You can buy most of these functions separately, and the subscriptions on their own may not come to much more than this one. What those prices leave out is you: the hours spent setting each product up, carrying figures between them, reconciling outputs that disagree, and working out what broke when one of them stops.</p>
+      <p>That work never appears on an invoice. For most founders it is the largest cost of starting this way, and it is the one this engine is built to remove.</p>
+    </div>
+
+    <p style="margin-top:30px"><a class="btn btn-primary" href="#pricing">See what it costs</a></p>
+  </div>
+</section>
+
 <!-- ============ PRICING ============ -->
 <section class="sec" id="pricing">
   <div class="wrap">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Price</p>
-        <h2>One subscription, the whole chain</h2>
+        <h2>The whole chain, at the size you need it</h2>
       </div>
-      <p class="lede">There is one product. Every item above is in it, for every venture you start, with no per-use charge and no setup fee on top.</p>
+      <p class="lede">Every item above is in the subscription, for every venture you start, with no per-use charge and no setup fee on top. What changes between tiers is how many ventures and how many people.</p>
     </div>
-    <div class="prices">
-      <div class="price">
-        <div class="tier">Monthly</div>
-        <div class="amt">&pound;99<span class="per"> / month</span></div>
-        <p class="sub">On a twelve-month term. Cancel renewal at any point before the term ends.</p>
-        <button class="btn btn-go" type="button" disabled>Start monthly</button>
+    <div class="prices prices--six">
+
+      <div class="price price--quiet">
+        <div class="tier">Free tools</div>
+        <div class="amt">&pound;0</div>
+        <p class="sub">Thirty-four standalone tools that run pieces of the engine.</p>
+        <ul class="incl">
+          <li>No account and no login</li>
+          <li>Nothing expires</li>
+        </ul>
+        <a class="btn btn-ghost" href="tools/index.html">Open the tools</a>
       </div>
+
       <div class="price price--best">
-        <div class="tier">Yearly &mdash; two months saved</div>
+        <div class="tier">Core</div>
         <div class="amt">&pound;990<span class="per"> / year</span></div>
-        <p class="sub">The same subscription, paid once. Works out at &pound;82.50 a month.</p>
+        <p class="sub">Or &pound;99 a month on a twelve-month term. Paid yearly saves two months.</p>
+        <ul class="incl">
+          <li>Four ventures a subscription year</li>
+          <li>All ten stages and the three always-on capabilities</li>
+          <li>Hosting for as long as you subscribe</li>
+        </ul>
         <button class="btn btn-go" type="button" disabled>Start yearly</button>
+        <button class="btn btn-ghost" type="button" disabled>Start monthly</button>
       </div>
+
+      <div class="price">
+        <div class="tier">Professional</div>
+        <div class="amt">&pound;1,990<span class="per"> / year</span></div>
+        <p class="sub">For founders starting ventures continuously rather than occasionally.</p>
+        <ul class="incl">
+          <li>A larger venture allowance than Core</li>
+          <li>Oversight across the whole portfolio</li>
+          <li>More people in the control room</li>
+        </ul>
+        <button class="btn btn-go" type="button" disabled>Start Professional</button>
+      </div>
+
+      <div class="price">
+        <div class="tier">Studio</div>
+        <div class="amt">&pound;4,990<span class="per"> / year</span></div>
+        <p class="sub">For venture studios, consultants and business builders working on behalf of others.</p>
+        <ul class="incl">
+          <li>Ventures kept separate, client by client</li>
+          <li>Governance and approval boundaries you set</li>
+          <li>Integration access and dedicated operational support</li>
+        </ul>
+        <button class="btn btn-go" type="button" disabled>Start Studio</button>
+      </div>
+
+      <div class="price price--quiet">
+        <div class="tier">Institutional</div>
+        <div class="amt amt--word">Scoped individually</div>
+        <p class="sub">Universities, banks, accelerators and NGOs running cohorts of founders.</p>
+        <ul class="incl">
+          <li>Deployed for your programme, under your own name</li>
+          <li>Priced against the cohort, not the seat</li>
+        </ul>
+        <a class="btn btn-ghost" href="#join">Scope a deployment</a>
+      </div>
+
+      <div class="price price--quiet">
+        <div class="tier">Sovereign &amp; Enterprise</div>
+        <div class="amt amt--word">Scoped individually</div>
+        <p class="sub">Governments, large institutions and multinational deployments.</p>
+        <ul class="incl">
+          <li>National or group-wide rollout</li>
+          <li>Jurisdiction and governance requirements built in</li>
+        </ul>
+        <a class="btn btn-ghost" href="#join">Scope a deployment</a>
+      </div>
+
     </div>
-    <p class="terms">Fair use is four ventures a subscription year, and every one of them stays hosted and operating for as long as you subscribe. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
+    <p class="terms">Core fair use is four ventures a subscription year, and every venture stays hosted and operating for as long as you subscribe. Professional and Studio carry larger allowances, set out in full before you subscribe. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
   </div>
 </section>
 
