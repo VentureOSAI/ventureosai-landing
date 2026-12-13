@@ -1,0 +1,65 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const http = require('node:http'); const fs = require('node:fs'); const path = require('node:path');
+const ROOT='/home/claude/ventureosai-landing';
+const T={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript'};
+const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';
+  const f=path.join(ROOT,p); if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+  r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});fs.createReadStream(f).pipe(r)});
+await new Promise(r=>srv.listen(8099,r));
+const b=await chromium.launch(); let pass=0,fail=0;
+const ok=(n,c,d='')=>c?(pass++,0):(fail++,console.log('  FAIL',n,'→',d));
+
+for (const page of ['/index.html','/privacy/index.html','/terms/index.html','/cookies/index.html',
+                    '/accessibility/index.html','/about/index.html','/tools/index.html',
+                    '/confirmed/index.html','/404.html']) {
+  const pg=await b.newPage({viewport:{width:1280,height:900}});
+  await pg.goto('http://localhost:8099'+page,{waitUntil:'load'});
+  const loaded = await pg.evaluate(()=>[...document.styleSheets].some(s=>(s.href||'').endsWith('/brand.css')));
+  ok(page+' loads brand.css', loaded);
+  const hdr = await pg.evaluate(()=>{const e=document.querySelector('.hdr');
+    return e?getComputedStyle(e).borderImageSource:'none'});
+  ok(page+' header carries the gradient', /linear-gradient/.test(hdr), hdr.slice(0,40));
+  await pg.close();
+}
+
+const pg=await b.newPage({viewport:{width:1280,height:900}});
+await pg.goto('http://localhost:8099/index.html',{waitUntil:'load'});
+const r = await pg.evaluate(()=>{
+  const g=s=>document.querySelector(s);
+  const cs=s=>{const e=g(s);return e?getComputedStyle(e):null};
+  return {
+    recordSub: cs('.record-sub')?.borderImageSource || '',
+    perv:      cs('.perv')?.borderImageSource || '',
+    figure:    cs('.perv tbody tr:last-child td:last-child')?.color || '',
+    tier:      cs('.price .tier')?.color || '',
+    chain:     cs('.chain i')?.color || '',
+    limits:    cs('.limits')?.borderLeftColor || '',
+    band:      cs('#arithmetic')?.backgroundImage || '',
+    best:      cs('.price--best')?.borderTopColor || '',
+  };
+});
+ok('the running-across divider is a gradient, not a black bar', /linear-gradient/.test(r.recordSub), r.recordSub.slice(0,40));
+ok('the per-venture table rule is a gradient', /linear-gradient/.test(r.perv), r.perv.slice(0,40));
+ok('£247.50 is emerald', r.figure==='rgb(4, 120, 87)', r.figure);
+ok('tier labels are cyan', r.tier==='rgb(14, 116, 144)', r.tier);
+ok('chain arrows carry the brand', r.chain==='rgb(6, 182, 212)', r.chain);
+ok('the caution block is amber', r.limits==='rgb(180, 83, 9)', r.limits);
+ok('the commercial band is tinted', /linear-gradient/.test(r.band), r.band.slice(0,40));
+ok('the recommended tier is emerald-bordered', r.best==='rgb(4, 120, 87)', r.best);
+
+// A legal table
+await pg.goto('http://localhost:8099/privacy/index.html',{waitUntil:'load'});
+const t = await pg.evaluate(()=>{
+  const th=document.querySelector('.doctable th'); const td2=document.querySelector('.doctable tbody tr:nth-child(2) td');
+  return {th: th?getComputedStyle(th).color:'', thBg: th?getComputedStyle(th).backgroundColor:'',
+          zebra: td2?getComputedStyle(td2).backgroundColor:''};
+});
+ok('legal table headings are cyan', t.th==='rgb(14, 116, 144)', t.th);
+ok('legal table headings are tinted', t.thBg!=='rgba(0, 0, 0, 0)', t.thBg);
+ok('legal tables have zebra rows', t.zebra!=='rgb(255, 255, 255)', t.zebra);
+
+await pg.close(); await b.close(); srv.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);

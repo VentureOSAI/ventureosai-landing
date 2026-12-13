@@ -1,0 +1,128 @@
+/* ============================================================
+   VentureOS AI — brand colour layer
+   ============================================================
+
+   Every page on this site carries its own copy of the stylesheet, which
+   is fine for layout but means a brand change would otherwise be the
+   same edit made nine times, drifting apart a little more each time.
+   This file is loaded after each page's own <style> block and carries
+   the brand colour on its own. Layout, spacing and type are untouched.
+
+   The system, so that colour means something rather than decorates:
+
+     gradient   structure — the rules that mark where a block of
+                substance begins: the header, data tables, the footer
+     emerald    affirmative — figures, confirmations, what is included
+     cyan       labels — column headings, section labels, navigation
+     amber      caution — used once, on what the engine will not do
+
+   Contrast. #10B981 and #06B6D4 are bright enough to be unreadable as
+   text on white (2.54:1 against a 4.5:1 requirement), so they are used
+   only in rules, edges and low-alpha tints. Anything carrying text uses
+   the 700 weights below, all of which clear AA on white:
+
+     --b-emerald #047857 → 5.4:1      --b-cyan #0E7490 → 5.6:1
+     --b-amber   #B45309 → 5.0:1
+
+   Values are repeated here rather than referenced from each page's own
+   tokens, because one page defines no token set and a missing variable
+   would silently drop the colour.
+   ============================================================ */
+
+:root{
+  --b-emerald:#047857;
+  --b-emerald-br:#10B981;
+  --b-cyan:#0E7490;
+  --b-cyan-br:#06B6D4;
+  --b-amber:#B45309;
+  --b-rule:linear-gradient(92deg,#10B981,#06B6D4);
+  --b-tint:rgba(16,185,129,.07);
+  --b-tint-soft:rgba(6,182,212,.045);
+  --b-tint-amber:rgba(180,83,9,.055);
+  /* The commercial core of the home page sits on this wash. Light enough
+     that body text keeps its contrast, strong enough to read as a band. */
+  --b-band:linear-gradient(180deg,rgba(16,185,129,.05),rgba(6,182,212,.05));
+}
+
+/* ---------- structure: the gradient rule ---------- */
+/* border-image paints the gradient; the other three borders stay at zero
+   width, so only the edge given a width shows. */
+
+.hdr{border-bottom:2px solid transparent;border-image:var(--b-rule) 1}
+.ftr{border-top:3px solid transparent;border-image:var(--b-rule) 1}
+.dochead{border-bottom:2px solid transparent;border-image:var(--b-rule) 1}
+.record,.perv{border-top:2px solid transparent;border-image:var(--b-rule) 1}
+/* The "running across every step" divider is the same kind of rule, so it
+   carries the same gradient rather than staying a black bar. */
+.record-sub{border-bottom:2px solid transparent;border-image:var(--b-rule) 1;color:var(--b-cyan)}
+
+/* ---------- the commercial band ---------- */
+/* Three movements down the page: white through the argument, the brand
+   wash across the economics and the price, white again afterwards. */
+#arithmetic,#pricing{background-image:var(--b-band)}
+#arithmetic{border-top-color:transparent}
+
+/* ---------- tables ---------- */
+/* Column headings are labels, so cyan; the tint separates the head from
+   the body without a heavy rule; alternate rows carry the eye across. */
+
+.doctable th{background:var(--b-tint);color:var(--b-cyan);
+  border-bottom:2px solid var(--b-emerald-br)}
+.doctable tbody tr:nth-child(even) td{background:var(--b-tint-soft)}
+.doctable td{border-color:#DCE3EB}
+
+.perv th{color:var(--b-cyan)}
+.perv tbody tr:nth-child(odd) td{background:var(--b-tint-soft)}
+.perv tbody tr:last-child td{background:var(--b-tint)}
+/* The one figure the section exists to deliver. */
+.perv tbody tr:last-child td:last-child{color:var(--b-emerald)}
+
+/* ---------- labels ---------- */
+.doctoc h4,.toolgroup h3,.price .tier,.card .kicker,.callout .kicker{color:var(--b-cyan)}
+.doctoc a:hover{color:var(--b-emerald)}
+
+/* ---------- affirmative: what is included ---------- */
+.price .incl li::before{background:var(--b-emerald-br);height:2px;width:7px}
+.price--best{border-color:var(--b-emerald);box-shadow:0 0 0 1px var(--b-emerald)}
+/* A gradient edge on the recommended tier, so it is marked by the brand
+   rather than by a louder border. */
+.price--best::before{content:"";display:block;height:3px;margin:-26px -26px 22px;
+  border-radius:12px 12px 0 0;background:var(--b-rule)}
+.callout{background:var(--b-tint);border-left-color:var(--b-emerald-br)}
+.feat .ic{background:var(--b-tint);color:var(--b-emerald)}
+.pillar .n{color:var(--b-emerald)}
+
+/* The stage chain reads as a chain because the arrows carry the brand. */
+.chain i{color:var(--b-cyan-br)}
+.chain--always i{color:var(--b-emerald-br)}
+
+/* ---------- caution: used once ---------- */
+/* "And what it will not do" is the one place on the site that warns, so
+   it is the one place amber appears. */
+.limits{border-left-color:var(--b-amber);background:var(--b-tint-amber);
+  padding:16px 18px 16px 22px;border-radius:0 8px 8px 0}
+.limits .mk{color:var(--b-amber)}
+.limits h3{color:var(--b-amber)}
+
+/* The fragmentation argument is a counterpoint, not a warning: cyan. */
+.stack{border-left-color:var(--b-cyan-br)}
+
+/* ---------- interactive ---------- */
+.tool:hover,.card:hover{border-color:var(--b-cyan-br)}
+a:focus-visible,button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--b-cyan);outline-offset:2px}
+
+/* ---------- dark surfaces ---------- */
+/* The footer is navy. The 700 weights are too dark to read on it, so the
+   bright variants are used there instead — they are legible on navy even
+   though they are not on white. */
+.ftr h4{color:var(--b-cyan-br)}
+.ftr a:hover{color:var(--b-emerald-br)}
+
+@media (prefers-contrast:more){
+  .doctable tbody tr:nth-child(even) td,
+  .perv tbody tr:nth-child(odd) td,
+  .perv tbody tr:last-child td{background:transparent}
+  #arithmetic,#pricing{background-image:none}
+}
