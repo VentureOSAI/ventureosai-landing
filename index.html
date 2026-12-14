@@ -213,6 +213,25 @@ p{margin:0 0 1.05em}
 /* Six tiers. Three across, so Core sits in the middle of the top row where
    the eye lands first, and the two scoped tiers share the bottom row. */
 .prices--six{grid-template-columns:repeat(3,1fr);max-width:none}
+
+/* Thirteen audiences is a wall of cards unless it is grouped. They are
+   grouped by what is being deployed — a seat, a cohort, a portal, a
+   pipeline, a population — because that is also what sets the price.
+   auto-fit so a band of two fills its row rather than leaving a hole. */
+.prices--band{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));max-width:none}
+.band{margin-bottom:34px}
+.band:last-of-type{margin-bottom:0}
+.bandname{font-family:var(--f-mono);font-size:.71rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--slate);font-weight:600;display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.bandname::after{content:"";flex:1;height:1px;background:var(--line)}
+.price .aud{font-size:.78rem;color:var(--slate-2);margin:-4px 0 12px;line-height:1.4}
+/* The allowance is the number that makes the price mean something, so it
+   gets its own line rather than being buried in the list. */
+.price .allow{font-family:var(--f-mono);font-size:.78rem;font-weight:600;
+  padding:7px 0 7px 0;margin:0 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.price--wide{grid-column:1/-1}
+.price--wide .incl{columns:2;column-gap:28px}
+@media (max-width:700px){ .price--wide .incl{columns:1} }
 .price--quiet{background:var(--canvas)}
 .price .amt--word{font-size:1.55rem;letter-spacing:-.01em}
 /* margin-bottom:auto pushes the buttons to the foot of every card, so a
@@ -660,83 +679,187 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <p class="eyebrow">Price</p>
         <h2>The whole chain, at the size you need it</h2>
       </div>
-      <p class="lede">Every item above is in the subscription, for every venture started, with no per-use charge and no setup fee on top. Core is priced for one founder. The institutional packages are priced against the cohort or the portal, not the seat.</p>
+      <p class="lede">Thirteen audiences, one engine. You pay for what is being deployed &mdash; a seat, a cohort, a branded portal, a pipeline or a population &mdash; and every package carries the whole chain, with no per-use charge and no setup fee on top.</p>
     </div>
-    <div class="prices prices--six">
+    <div class="band">
+      <p class="bandname">Free, and one founder</p>
+      <div class="prices prices--band">
 
-      <div class="price price--quiet">
-        <div class="tier">Free tools</div>
-        <div class="amt">&pound;0</div>
-        <p class="sub">Thirty-four standalone tools that run pieces of the engine.</p>
-        <ul class="incl">
-          <li>No account and no login</li>
-          <li>Nothing expires</li>
-        </ul>
-        <a class="btn btn-ghost" href="tools/index.html">Open the tools</a>
+        <div class="price price--quiet">
+          <div class="tier">Free tools</div>
+          <p class="aud">Anyone, no account</p>
+          <div class="amt">&pound;0</div>
+          <p class="allow">34 tools, nothing expires</p>
+          <p class="sub">Standalone tools that run pieces of the engine.</p>
+          <ul class="incl"><li>No account and no login</li><li>Nothing stored, nothing to cancel</li></ul>
+          <a class="btn btn-ghost" href="tools/index.html">Open the tools</a>
+        </div>
+
+        <div class="price price--best">
+          <div class="tier">Core</div>
+          <p class="aud">Entrepreneurs</p>
+          <div class="amt">&pound;990<span class="per"> / year</span></div>
+          <p class="allow">4 ventures a year</p>
+          <p class="sub">Or &pound;99 a month on a twelve-month term. Paid yearly saves two months.</p>
+          <ul class="incl">
+            <li>All ten stages and the three always-on capabilities</li>
+            <li>Hosting for as long as you subscribe</li>
+          </ul>
+          <button class="btn btn-go" type="button" disabled>Start yearly</button>
+          <button class="btn btn-ghost" type="button" disabled>Start monthly</button>
+        </div>
+
       </div>
-
-      <div class="price price--best">
-        <div class="tier">Core</div>
-        <div class="amt">&pound;990<span class="per"> / year</span></div>
-        <p class="sub">Or &pound;99 a month on a twelve-month term. Paid yearly saves two months.</p>
-        <ul class="incl">
-          <li>Four ventures a subscription year</li>
-          <li>All ten stages and the three always-on capabilities</li>
-          <li>Hosting for as long as you subscribe</li>
-        </ul>
-        <button class="btn btn-go" type="button" disabled>Start yearly</button>
-        <button class="btn btn-ghost" type="button" disabled>Start monthly</button>
-      </div>
-
-      <div class="price">
-        <div class="tier">Accelerator Suite</div>
-        <div class="amt">&pound;4,990<span class="per"> / year</span></div>
-        <p class="sub">For accelerators and programmes running a cohort of founders at once.</p>
-        <ul class="incl">
-          <li>Twenty startups in the cohort</li>
-          <li>One dashboard across all of them, with cohort analytics</li>
-          <li>Investor-ready decks out of the programme, not after it</li>
-        </ul>
-        <a class="btn btn-ghost" href="#join">Set up a cohort</a>
-      </div>
-
-      <div class="price">
-        <div class="tier">Campus Startup Portal</div>
-        <div class="amt">&pound;6,990<span class="per"> / year</span></div>
-        <p class="sub">For universities turning student and faculty ideas into registered companies.</p>
-        <ul class="incl">
-          <li>A portal under your own name and branding</li>
-          <li>Student and faculty onboarding built in</li>
-          <li>Showcase tools for the ventures that come out of it</li>
-        </ul>
-        <a class="btn btn-ghost" href="#join">Set up a portal</a>
-      </div>
-
-      <div class="price">
-        <div class="tier">NGO Empower Pack</div>
-        <div class="amt">&pound;8,990<span class="per"> / year</span></div>
-        <p class="sub">For NGOs and development programmes formalising informal enterprise.</p>
-        <ul class="incl">
-          <li>Onboarding adapted to the languages your people actually speak</li>
-          <li>Impact analytics, reportable to your funders</li>
-          <li>A formalisation route from trading informally to registered</li>
-        </ul>
-        <a class="btn btn-ghost" href="#join">Set up a programme</a>
-      </div>
-
-      <div class="price price--quiet">
-        <div class="tier">Sovereign &amp; Enterprise</div>
-        <div class="amt amt--word">Scoped individually</div>
-        <p class="sub">Governments, large institutions and multinational deployments.</p>
-        <ul class="incl">
-          <li>National or group-wide rollout</li>
-          <li>Jurisdiction and governance requirements built in</li>
-        </ul>
-        <a class="btn btn-ghost" href="#join">Scope a deployment</a>
-      </div>
-
     </div>
-    <p class="terms">Core fair use is four ventures a subscription year, and every venture stays hosted and operating for as long as you subscribe. The institutional packages carry their own allowances, set out in full before you commit. Custom integrations and single sign-on are priced separately; discounts are available for impact-first programmes and development projects. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
+
+    <div class="band">
+      <p class="bandname">A cohort</p>
+      <div class="prices prices--band">
+
+        <div class="price">
+          <div class="tier">Community Venture Hub</div>
+          <p class="aud">Startup Communities</p>
+          <div class="amt">&pound;2,490<span class="per"> / year</span></div>
+          <p class="allow">6 member ventures a year</p>
+          <p class="sub">For communities turning members into founders, onsite and remote.</p>
+          <ul class="incl">
+            <li>One view of everything members are building</li>
+            <li>No charge per member</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a hub</a>
+        </div>
+
+        <div class="price">
+          <div class="tier">Incubator Coaching Pack</div>
+          <p class="aud">ESOs &amp; Incubators</p>
+          <div class="amt">&pound;3,490<span class="per"> / year</span></div>
+          <p class="allow">10 founders a year</p>
+          <p class="sub">For longer, lighter-touch programmes rather than fixed cohorts.</p>
+          <ul class="incl">
+            <li>Coached validation and planning for each founder</li>
+            <li>Progress visible across the whole intake</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up an intake</a>
+        </div>
+
+        <div class="price">
+          <div class="tier">Accelerator Suite</div>
+          <p class="aud">Accelerators &amp; Venture Studios</p>
+          <div class="amt">&pound;4,990<span class="per"> / year</span></div>
+          <p class="allow">20 startups a year</p>
+          <p class="sub">For programmes running a cohort of founders at once.</p>
+          <ul class="incl">
+            <li>One dashboard across the cohort, with analytics</li>
+            <li>Investor-ready decks out of the programme, not after it</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a cohort</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="band">
+      <p class="bandname">A branded portal</p>
+      <div class="prices prices--band">
+
+        <div class="price">
+          <div class="tier">Campus Startup Portal</div>
+          <p class="aud">Academic Institutions</p>
+          <div class="amt">&pound;6,990<span class="per"> / year</span></div>
+          <p class="allow">25 student ventures a year</p>
+          <p class="sub">For universities turning student and faculty ideas into registered companies.</p>
+          <ul class="incl">
+            <li>A portal under your own name and branding</li>
+            <li>Student and faculty onboarding, and showcase tools</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a portal</a>
+        </div>
+
+        <div class="price">
+          <div class="tier">NGO Empower Pack</div>
+          <p class="aud">NGOs &amp; Non-Profits</p>
+          <div class="amt">&pound;8,990<span class="per"> / year</span></div>
+          <p class="allow">30 enterprises a year</p>
+          <p class="sub">For programmes formalising informal enterprise.</p>
+          <ul class="incl">
+            <li>Onboarding in the languages your people actually speak</li>
+            <li>Impact analytics, reportable to your funders</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a programme</a>
+        </div>
+
+        <div class="price">
+          <div class="tier">Corporate Venture Builder</div>
+          <p class="aud">Corporates &amp; Franchises</p>
+          <div class="amt">&pound;12,990<span class="per"> / year</span></div>
+          <p class="allow">50 ventures a year</p>
+          <p class="sub">For ventures generated against your own criteria, inside your own governance.</p>
+          <ul class="incl">
+            <li>Your criteria applied before a venture is started</li>
+            <li>Franchise and subsidiary structures prepared</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a builder</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="band">
+      <p class="bandname">A pipeline</p>
+      <div class="prices prices--band">
+
+        <div class="price">
+          <div class="tier">Portfolio Intelligence</div>
+          <p class="aud">Investors</p>
+          <div class="amt">&pound;9,990<span class="per"> / year</span></div>
+          <p class="allow">35 portfolio companies</p>
+          <p class="sub">For diligence data and growth metrics arriving from day one, not at the next round.</p>
+          <ul class="incl">
+            <li>The same figures across every company you hold</li>
+            <li>Metrics produced by the engine, not reconstructed later</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up a portfolio</a>
+        </div>
+
+        <div class="price">
+          <div class="tier">Customer Origination Pack</div>
+          <p class="aud">Banks &amp; MFIs</p>
+          <div class="amt">&pound;14,990<span class="per"> / year</span></div>
+          <p class="allow">60 business customers a year</p>
+          <p class="sub">For registered business customers with books already running.</p>
+          <ul class="incl">
+            <li>Pre-vetted and incorporated before they reach you</li>
+            <li>Origination and de-risking in one route</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Set up origination</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="band">
+      <p class="bandname">A population</p>
+      <div class="prices prices--band">
+        <div class="price price--wide price--quiet">
+          <div class="tier">White-label deployment</div>
+          <p class="aud">Governments &amp; Policy Makers &middot; Telecoms &amp; MNOs &middot; DFIs &amp; Donors &middot; Global Development Partners</p>
+          <div class="amt">From &pound;25,000<span class="per"> / year</span></div>
+          <p class="allow">From 80 ventures a year, scaled to the scope you fund</p>
+          <p class="sub">Business creation deployed across a country, a subscriber base or a funded programme, under your own name.</p>
+          <ul class="incl">
+            <li>National or group-wide rollout</li>
+            <li>Mobile-first creation, voice as well as text</li>
+            <li>Jurisdiction models built market by market</li>
+            <li>Regional hosting, SLAs and compliance guarantees</li>
+            <li>Outcome reporting against the scope you fund</li>
+            <li>Tax and legal connections into your own systems</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Scope a deployment</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="terms">The allowance on each package is per subscription year, and every venture started stays hosted and operating for as long as you subscribe. Allowances are initial figures and will be reviewed against measured delivery cost; any change applies from renewal, never mid-term. Custom integrations and single sign-on are priced separately; discounts are available for impact-first programmes and development projects. The thirty-four standalone tools stay free and need no account. Prices exclude VAT where it applies.</p>
   </div>
 </section>
 
