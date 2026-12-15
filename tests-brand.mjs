@@ -65,5 +65,45 @@ ok('legal table headings are tinted', t.thBg!=='rgba(0, 0, 0, 0)', t.thBg);
 ok('legal tables have zebra rows', t.zebra!=='rgb(255, 255, 255)', t.zebra);
 
 await pg.close(); await b.close(); srv.close();
+
+/* ── the ladder matches the catalogue ──────────────────────────────────
+   The site went live for a few minutes carrying the 80% figures while
+   the platform's catalogue held the 90% ones, because the prices were
+   copied from a message instead of from the catalogue. Checked by tier
+   name rather than by position, so reordering the cards cannot hide a
+   mismatch. */
+{
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const LADDER = {
+    'Free tools': '£0',
+    'Core': '£340',
+    'Community Venture Hub': '£7,100',
+    'Incubator Coaching Pack': '£9,600',
+    'Accelerator Suite': '£16,000',
+    'Campus Startup Portal': '£22,400',
+    'NGO Empower Pack': '£25,600',
+    'Corporate Venture Builder': '£38,300',
+    'Portfolio Intelligence': '£30,400',
+    'Customer Origination Pack': '£46,200',
+    'White-label deployment': 'From £71,100'
+  };
+  /* Split into cards first. A single sweeping regex kept pairing one
+     card's tier with another card's amount once the markup between them
+     varied. */
+  const found = {};
+  for (const card of html.split('<div class="price').slice(1)) {
+    const tier = /<div class="tier">([^<]*)</.exec(card);
+    const amt  = /<div class="amt">([^<]*)</.exec(card);
+    if (tier && amt) found[tier[1].trim()] = amt[1].trim().replace(/&pound;/g, '£');
+  }
+
+  for (const [tier, want] of Object.entries(LADDER))
+    ok(`${tier} is ${want}`, found[tier] === want, `found ${found[tier]}`);
+  ok('every card on the page is one we priced',
+     Object.keys(found).length === Object.keys(LADDER).length,
+     Object.keys(found).join(', '));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
