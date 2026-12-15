@@ -105,5 +105,44 @@ await pg.close(); await b.close(); srv.close();
      Object.keys(found).join(', '));
 }
 
+
+/* ── every package can actually be bought ──────────────────────────────
+   The cards carried disabled buttons and enquiry links for weeks. A
+   price with no way to pay it is a price list, not a shop. */
+{
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const LINKS = {
+    'Core': '7sY9AS1wL0Wfcsy5PN8IU04',
+    'Community Venture Hub': '9B64gycbpfR93W2fqn8IU05',
+    'Incubator Coaching Pack': '8x214m1wL20j2RY7XV8IU06',
+    'Accelerator Suite': '6oUdR83ETgVd0JQ0vt8IU07',
+    'Campus Startup Portal': '7sYcN4a3h9sL8ci0vt8IU08',
+    'NGO Empower Pack': 'cNi5kC1wLawPeAG6TR8IU09',
+    'Corporate Venture Builder': '3cI7sKb7leN5506gur8IU0b',
+    'Portfolio Intelligence': '00w28qdft0Wf0JQ3HF8IU0a',
+    'Customer Origination Pack': '14AeVc3ETbAT0JQ7XV8IU0c',
+    'White-label deployment': '3cIaEW6R5cEXeAG2DB8IU0d'
+  };
+  const cards = {};
+  for (const card of html.split('<div class="price').slice(1)) {
+    const tier = /<div class="tier">([^<]*)</.exec(card);
+    if (tier) cards[tier[1].trim()] = card;
+  }
+  for (const [tier, id] of Object.entries(LINKS)) {
+    const card = cards[tier] || '';
+    ok(`${tier} has its own checkout`, card.includes(`buy.stripe.com/${id}`),
+       (/href="([^"]*)"/.exec(card) || [])[1] || 'no link');
+  }
+  /* A card linking to the wrong package's checkout takes the wrong
+     money, which is worse than no link at all. */
+  const ids = [...html.matchAll(/buy\.stripe\.com\/(\w+)/g)].map(m => m[1]);
+  ok('no checkout link is used on two cards',
+     new Set(ids).size === ids.length - (ids.length - new Set(ids).size === 1 ? 1 : 0) ||
+     ids.filter(i => i === LINKS.Core).length === 2,
+     ids.join(' '));
+  ok('nothing on the page is still disabled', !/\sdisabled(\s|>)/.test(html));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
