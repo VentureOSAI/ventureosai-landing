@@ -31,8 +31,11 @@ const r = await pg.evaluate(()=>{
   const cs=s=>{const e=g(s);return e?getComputedStyle(e):null};
   return {
     recordSub: cs('.record-sub')?.borderImageSource || '',
-    perv:      cs('.perv')?.borderImageSource || '',
-    figure:    cs('.perv tbody tr:last-child td:last-child')?.color || '',
+    /* The per-venture table went when Core became one venture a year:
+       it existed to show the fourth venture costing the same as the
+       first, and there is no fourth. The note that replaced it carries
+       the price. */
+    pervNote:  g('.perv-note') ? g('.perv-note').textContent.trim() : '',
     tier:      cs('.price .tier')?.color || '',
     chain:     cs('.chain i')?.color || '',
     limits:    cs('.limits')?.borderLeftColor || '',
@@ -41,8 +44,9 @@ const r = await pg.evaluate(()=>{
   };
 });
 ok('the running-across divider is a gradient, not a black bar', /linear-gradient/.test(r.recordSub), r.recordSub.slice(0,40));
-ok('the per-venture table rule is a gradient', /linear-gradient/.test(r.perv), r.perv.slice(0,40));
-ok('£247.50 is emerald', r.figure==='rgb(4, 120, 87)', r.figure);
+ok('the price note states the yearly figure', /£340 a year/.test(r.pervNote), r.pervNote.slice(0,60));
+ok('and the monthly equivalent of it', /£28\.33 a month/.test(r.pervNote), r.pervNote.slice(0,80));
+ok('no four-venture arithmetic survives anywhere', !/247\.50|four ventures/i.test(r.pervNote));
 ok('tier labels are cyan', r.tier==='rgb(14, 116, 144)', r.tier);
 ok('chain arrows carry the brand', r.chain==='rgb(6, 182, 212)', r.chain);
 ok('the caution block is amber', r.limits==='rgb(180, 83, 9)', r.limits);
