@@ -144,5 +144,72 @@ await pg.close(); await b.close(); srv.close();
   ok('nothing on the page is still disabled', !/\sdisabled(\s|>)/.test(html));
 }
 
+/* ── Terms of Use v2.0: the commercial facts the publication pack flags ──
+   Every one of these was wrong on 16 Dec 2026: the Terms still sold a
+   £99/month, £990/year subscription with a four-venture fair-use allowance,
+   and said nothing at all about cancellation, refunds or what happens to a
+   founder's ventures when they stop paying. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const t = read('terms/index.html');
+
+  ok('terms: no £99 monthly or £990 annual outside the revision history',
+    !/\u00a399 per month|\u00a3990 per year/.test(t.replace(/<tr><td>2\.0<\/td>[\s\S]*?<\/tr>/, '')));
+  ok('terms: no four-venture fair use',
+    !/[Ff]air use is four ventures/.test(t));
+  ok('terms: states there is no monthly subscription',
+    /no monthly subscription/i.test(t));
+  ok('terms: Core is £340 for one venture',
+    /<td>Core<\/td><td>1<\/td><td>&pound;340<\/td>/.test(t));
+  ok('terms: every one of the ten packages is priced',
+    ['340','7,100','9,600','16,000','22,400','25,600','30,400','38,300','46,200','71,100']
+      .every(p => t.includes('&pound;' + p)));
+  ok('terms: tax treatment matches the Stripe prices (inclusive)',
+    /inclusive of VAT or equivalent sales tax/.test(t) && /Nothing is added at checkout/.test(t));
+  ok('terms: renewal, cancellation and the 14-day right are all stated',
+    /renew annually/.test(t) && /You may cancel at any time/.test(t) && /14 days from purchase/.test(t));
+  ok('terms: price or allowance changes apply only from renewal',
+    /applies only from your next renewal, never during a subscription year/.test(t));
+  ok('terms: founder owns the generated artefacts',
+    /We claim no ownership of them and no share in the business/.test(t));
+  ok('terms: export is free, unlimited and in portable formats',
+    /no charge for exporting and no limit/.test(t) && /open in common software without this Platform/.test(t));
+  ok('terms: website hosting is transferable to the founder',
+    /transfer the hosting project into your own account/.test(t));
+  ok('terms: 90-day retention after a subscription ends, with export still available',
+    /90 days/.test(t) && /Export remains available to you throughout those 90 days/.test(t));
+  ok('terms: no lien or right of retention over the founder\u2019s assets',
+    /Nothing in these Terms gives us a lien, a security interest or a right of retention/.test(t));
+  ok('terms: version 2.0 and a revision history are both on the page',
+    /VERSION 2\.0/.test(t) && /Version and revision history/.test(t));
+  ok('terms: v1.0 subscribers keep their allowance to the end of their year',
+    /keeps the entitlements of that version/.test(t));
+  ok('terms: contents list and headings agree',
+    (t.match(/<h2 id="s(\d+)"/g) || []).length === (t.match(/<li><a href="#s(\d+)"/g) || []).length);
+
+  /* Section numbering must be unbroken 1..n after the insert shifted everything. */
+  const ids = [...t.matchAll(/<h2 id="s(\d+)">(\d+)\./g)].map(m => [Number(m[1]), Number(m[2])]);
+  ok('terms: section ids and their printed numbers match, 1..n with no gaps',
+    ids.length > 0 && ids.every(([id, num], i) => id === num && id === i + 1));
+}
+
+/* ── No stale price anywhere a visitor or buyer can see it ──
+   The publication pack's third P0: check every page, not just pricing. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const stale = /\u00a399\s*(\/|a |per )\s*month|\u00a3990/i;
+  for (const page of ['index.html','about/index.html','tools/index.html',
+                      'confirmed/index.html','privacy/index.html','cookies/index.html',
+                      'accessibility/index.html']) {
+    const body = read(page);
+    ok(`${page}: carries no withdrawn price`, !stale.test(body));
+  }
+  ok('index: the monthly figure is labelled as a yearly bill, not monthly billing',
+    /billed once\s+a year rather than monthly/.test(read('index.html')));
+  ok('index: VAT wording matches the inclusive Stripe prices',
+    /include VAT where it applies/.test(read('index.html')) &&
+    !/exclude VAT/.test(read('index.html')));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
