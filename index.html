@@ -95,6 +95,7 @@ p{margin:0 0 1.05em}
 .btn-primary:hover{background:#151f36}
 .btn-go{background:var(--go);color:#fff;box-shadow:0 2px 0 rgba(0,91,82,.3)}
 .btn-go:hover{background:var(--go-hover)}
+.pkgnote{margin:8px 0 0;font-size:.95rem;font-weight:600;color:var(--go)}
 .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--slate-2)}
 .btn-sm{padding:10px 16px;font-size:.87rem}
@@ -769,7 +770,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <li>Onboarding in the languages your people actually speak</li>
             <li>Impact analytics, reportable to your funders</li>
           </ul>
-          <a class="btn btn-go" href="https://buy.stripe.com/cNi5kC1wLawPeAG6TR8IU09">Set up a programme</a>
+          <a class="btn btn-go" href="#join" data-package="NGO Empower Pack">Scope a programme</a>
         </div>
 
         <div class="price">
@@ -782,7 +783,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <li>Your criteria applied before a venture is started</li>
             <li>Franchise and subsidiary structures prepared</li>
           </ul>
-          <a class="btn btn-go" href="https://buy.stripe.com/3cI7sKb7leN5506gur8IU0b">Set up a builder</a>
+          <a class="btn btn-go" href="#join" data-package="Corporate Venture Builder">Scope a venture builder</a>
         </div>
 
       </div>
@@ -802,7 +803,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <li>The same figures across every company you hold</li>
             <li>Metrics produced by the engine, not reconstructed later</li>
           </ul>
-          <a class="btn btn-go" href="https://buy.stripe.com/00w28qdft0Wf0JQ3HF8IU0a">Set up a portfolio</a>
+          <a class="btn btn-go" href="#join" data-package="Portfolio Intelligence">Scope a portfolio</a>
         </div>
 
         <div class="price">
@@ -815,7 +816,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <li>Pre-vetted and incorporated before they reach you</li>
             <li>Origination and de-risking in one route</li>
           </ul>
-          <a class="btn btn-go" href="https://buy.stripe.com/14AeVc3ETbAT0JQ7XV8IU0c">Set up origination</a>
+          <a class="btn btn-go" href="#join" data-package="Customer Origination Pack">Scope origination</a>
         </div>
 
       </div>
@@ -838,7 +839,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             <li>Outcome reporting against the scope you fund</li>
             <li>Tax and legal connections into your own systems</li>
           </ul>
-          <a class="btn btn-go" href="https://buy.stripe.com/3cIaEW6R5cEXeAG2DB8IU0d">Scope a deployment</a>
+          <a class="btn btn-go" href="#join" data-package="White-label deployment">Scope a deployment</a>
         </div>
       </div>
     </div>
@@ -883,6 +884,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
       <div>
         <p class="eyebrow">Institutional deployment</p>
         <h2>Scope a deployment</h2>
+        <p class="pkgnote" id="pkgnote" hidden></p>
       </div>
       <p class="lede">Founders do not need this form &mdash; <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who need a scoped pilot, the architecture brief and a named person to talk to. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.</p>
     </div>
@@ -892,6 +894,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
             data-netlify="true" netlify-honeypot="bot-field" novalidate>
         <input type="hidden" name="form-name" value="waitlist" />
         <input type="hidden" name="enquiry_type" value="institutional" />
+        <input type="hidden" name="package" id="pkgfield" value="" />
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="field">
@@ -1365,6 +1368,37 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   nav.addEventListener('click',function(e){
     if(e.target.tagName==='A'){nav.classList.remove('open');nt.setAttribute('aria-expanded','false');nt.textContent='MENU';}
   });
+})();
+
+/* The five institutional packages are scoped and contracted rather than bought
+   from the page, so their cards open this form. Carry which package the visitor
+   pressed into the submission, so an enquiry arrives named rather than blank. */
+(function () {
+  const field = document.getElementById('pkgfield');
+  const note  = document.getElementById('pkgnote');
+  if (!field || !note) return;
+
+  const show = pkg => {
+    field.value = pkg || '';
+    if (pkg) { note.textContent = 'Enquiry about: ' + pkg; note.hidden = false; }
+    else { note.hidden = true; }
+  };
+
+  for (const a of document.querySelectorAll('a[data-package]')) {
+    a.addEventListener('click', () => {
+      const pkg = a.getAttribute('data-package');
+      show(pkg);
+      /* No history.replaceState here: the anchor's own href sets the hash and
+         scrolls the form into view, and setting the hash first would make the
+         browser treat the click as a jump to where it already is, and not
+         scroll at all. */
+      try { sessionStorage.setItem('voai_pkg', pkg); } catch (e) {}
+    });
+  }
+  /* A reload lands back on #join with the form empty; restore what they pressed. */
+  if (location.hash === '#join' && !field.value) {
+    try { show(sessionStorage.getItem('voai_pkg') || ''); } catch (e) {}
+  }
 })();
 </script>
 </body>

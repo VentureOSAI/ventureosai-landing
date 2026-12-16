@@ -64,7 +64,33 @@ ok('legal table headings are cyan', t.th==='rgb(14, 116, 144)', t.th);
 ok('legal table headings are tinted', t.thBg!=='rgba(0, 0, 0, 0)', t.thBg);
 ok('legal tables have zebra rows', t.zebra!=='rgb(255, 255, 255)', t.zebra);
 
-await pg.close(); await b.close(); srv.close();
+await pg.close();
+
+/* ── the five scoped cards must land the visitor on the form, named ──
+   An enquiry that arrives without saying which package was pressed is a lead
+   the founder has to chase for the basics. The scroll is animated, so wait for
+   the form to come to rest before measuring, not a fixed delay. */
+for (const pkg of ['NGO Empower Pack','Corporate Venture Builder','Portfolio Intelligence',
+                   'Customer Origination Pack','White-label deployment']) {
+  const p2 = await b.newPage({viewport:{width:1280,height:900}});
+  await p2.goto('http://localhost:8099/index.html',{waitUntil:'load'});
+  await p2.click(`a[data-package="${JSON.stringify(pkg).slice(1,-1)}"]`);
+  /* Wait for the thing being asserted: the form actually in view. A
+     "has it stopped moving" check can fire before the scroll even starts. */
+  await p2.waitForFunction(
+    () => Math.abs(document.getElementById('join').getBoundingClientRect().top) < window.innerHeight,
+    { timeout: 5000 }).catch(() => {});
+  const r = await p2.evaluate(() => ({
+    field: document.getElementById('pkgfield').value,
+    note: document.getElementById('pkgnote').hidden ? null : document.getElementById('pkgnote').textContent,
+    atForm: Math.abs(document.getElementById('join').getBoundingClientRect().top) < window.innerHeight
+  }));
+  ok(`${pkg}: enquiry form is reached and names the package`,
+     r.field === pkg && r.note === 'Enquiry about: ' + pkg && r.atForm, JSON.stringify(r));
+  await p2.close();
+}
+
+await b.close(); srv.close();
 
 /* ── the ladder matches the catalogue ──────────────────────────────────
    The site went live for a few minutes carrying the 80% figures while
@@ -106,41 +132,59 @@ await pg.close(); await b.close(); srv.close();
 }
 
 
-/* ── every package can actually be bought ──────────────────────────────
-   The cards carried disabled buttons and enquiry links for weeks. A
-   price with no way to pay it is a price list, not a shop. */
+/* ── the five self-serve packages can actually be bought, and only those five ──
+   The cards carried disabled buttons and enquiry links for weeks, so a price
+   with no way to pay it is a price list, not a shop. From 16 Dec the five
+   institutional packages are deliberately the other way round: scoped and
+   contracted, never charged from the page. */
 {
   const fs = await import('node:fs');
   const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  const LINKS = {
+
+  /* Bought directly from the page, each on its own checkout link. */
+  const SELF_SERVE = {
     'Core': '7sY9AS1wL0Wfcsy5PN8IU04',
     'Community Venture Hub': '9B64gycbpfR93W2fqn8IU05',
     'Incubator Coaching Pack': '8x214m1wL20j2RY7XV8IU06',
     'Accelerator Suite': '6oUdR83ETgVd0JQ0vt8IU07',
-    'Campus Startup Portal': '7sYcN4a3h9sL8ci0vt8IU08',
+    'Campus Startup Portal': '7sYcN4a3h9sL8ci0vt8IU08'
+  };
+  /* Scoped and contracted. These links still exist in Stripe; they must not be
+     reachable from the site, or a ministry pays £71,100 by card with no
+     agreement signed — the exact thing the release controls forbid. */
+  const SCOPED = {
     'NGO Empower Pack': 'cNi5kC1wLawPeAG6TR8IU09',
     'Corporate Venture Builder': '3cI7sKb7leN5506gur8IU0b',
     'Portfolio Intelligence': '00w28qdft0Wf0JQ3HF8IU0a',
     'Customer Origination Pack': '14AeVc3ETbAT0JQ7XV8IU0c',
     'White-label deployment': '3cIaEW6R5cEXeAG2DB8IU0d'
   };
+
   const cards = {};
   for (const card of html.split('<div class="price').slice(1)) {
     const tier = /<div class="tier">([^<]*)</.exec(card);
     if (tier) cards[tier[1].trim()] = card;
   }
-  for (const [tier, id] of Object.entries(LINKS)) {
+
+  for (const [tier, id] of Object.entries(SELF_SERVE)) {
     const card = cards[tier] || '';
     ok(`${tier} has its own checkout`, card.includes(`buy.stripe.com/${id}`),
        (/href="([^"]*)"/.exec(card) || [])[1] || 'no link');
   }
-  /* A card linking to the wrong package's checkout takes the wrong
-     money, which is worse than no link at all. */
+  for (const [tier, id] of Object.entries(SCOPED)) {
+    ok(`${tier}: its checkout link appears nowhere on the site`, !html.includes(id));
+  }
+
+  /* A card linking to the wrong package's checkout takes the wrong money,
+     which is worse than no link at all. Core's link is used twice on purpose:
+     the hero button and the Core card both sell it. */
   const ids = [...html.matchAll(/buy\.stripe\.com\/(\w+)/g)].map(m => m[1]);
-  ok('no checkout link is used on two cards',
-     new Set(ids).size === ids.length - (ids.length - new Set(ids).size === 1 ? 1 : 0) ||
-     ids.filter(i => i === LINKS.Core).length === 2,
-     ids.join(' '));
+  const counts = ids.reduce((m, i) => (m[i] = (m[i] || 0) + 1, m), {});
+  ok('no checkout link is reused except Core\u2019s, on the hero and its card',
+     Object.entries(counts).every(([id, n]) => n === 1 || (id === SELF_SERVE.Core && n === 2)),
+     JSON.stringify(counts));
+  ok('every self-serve package is covered by a link on the page',
+     Object.values(SELF_SERVE).every(id => ids.includes(id)));
   ok('nothing on the page is still disabled', !/\sdisabled(\s|>)/.test(html));
 }
 
@@ -180,8 +224,8 @@ await pg.close(); await b.close(); srv.close();
     /90 days/.test(t) && /Export remains available to you throughout those 90 days/.test(t));
   ok('terms: no lien or right of retention over the founder\u2019s assets',
     /Nothing in these Terms gives us a lien, a security interest or a right of retention/.test(t));
-  ok('terms: version 2.0 and a revision history are both on the page',
-    /VERSION 2\.0/.test(t) && /Version and revision history/.test(t));
+  ok('terms: a version number and a revision history are both on the page',
+    /VERSION \d+\.\d+/.test(t) && /Version and revision history/.test(t));
   ok('terms: v1.0 subscribers keep their allowance to the end of their year',
     /keeps the entitlements of that version/.test(t));
   ok('terms: contents list and headings agree',
@@ -209,6 +253,43 @@ await pg.close(); await b.close(); srv.close();
   ok('index: VAT wording matches the inclusive Stripe prices',
     /include VAT where it applies/.test(read('index.html')) &&
     !/exclude VAT/.test(read('index.html')));
+}
+
+/* ── Only Core through Campus may be bought from the page ──
+   The publication pack's fourth P0: qualify scope and sign agreed service terms
+   before collecting payment from white-label and regulated institutions. The
+   white-label card used to say "Scope a deployment" over a live £71,100 charge. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const home = read('index.html'), t = read('terms/index.html');
+
+  const buyable = ['Core','Community Venture Hub','Incubator Coaching Pack',
+                   'Accelerator Suite','Campus Startup Portal'];
+  const scoped  = ['NGO Empower Pack','Corporate Venture Builder','Portfolio Intelligence',
+                   'Customer Origination Pack','White-label deployment'];
+
+  /* Each scoped package's card must point at the enquiry form, not at a checkout. */
+  for (const pkg of scoped) {
+    const card = home.slice(home.indexOf('>' + pkg + '<'));
+    const cta  = card.slice(0, card.indexOf('</a>') + 4).match(/<a class="btn btn-go"[^>]*>/);
+    ok(`${pkg}: card opens the enquiry form`, !!cta && /href="#join"/.test(cta[0]), cta && cta[0]);
+    ok(`${pkg}: card carries no checkout link`, !!cta && !/buy\.stripe\.com/.test(cta[0]));
+    ok(`${pkg}: enquiry is labelled with the package`,
+      !!cta && cta[0].includes(`data-package="${pkg}"`));
+  }
+  /* The five that stay buyable must still each have their own live checkout. */
+  for (const pkg of buyable) {
+    const card = home.slice(home.indexOf('>' + pkg + '<'));
+    const cta  = card.slice(0, card.indexOf('</a>') + 4).match(/<a class="btn btn-go"[^>]*>/);
+    ok(`${pkg}: still bought directly`, !!cta && /buy\.stripe\.com/.test(cta[0]), cta && cta[0]);
+  }
+  ok('form carries a package field the backend can capture',
+    /<input type="hidden" name="package" id="pkgfield"/.test(home));
+  ok('terms say the five scoped packages are not sold through the website',
+    /are not sold through the website/.test(t) &&
+    scoped.slice(0,4).every(p => t.includes(p)));
+  ok('terms version bumped and the change is in the revision history',
+    /VERSION 2\.1/.test(t) && /<tr><td>2\.1<\/td>/.test(t));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
