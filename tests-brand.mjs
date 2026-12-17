@@ -197,17 +197,33 @@ await b.close(); srv.close();
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const t = read('terms/index.html');
 
-  ok('terms: no £99 monthly or £990 annual outside the revision history',
-    !/\u00a399 per month|\u00a3990 per year/.test(t.replace(/<tr><td>2\.0<\/td>[\s\S]*?<\/tr>/, '')));
+  ok('terms: no £99 monthly or £990 annual anywhere',
+    !/\u00a399 per month|\u00a3990 per year/.test(t));
   ok('terms: no four-venture fair use',
     !/[Ff]air use is four ventures/.test(t));
   ok('terms: states there is no monthly subscription',
     /no monthly subscription/i.test(t));
-  ok('terms: Core is £340 for one venture',
-    /<td>Core<\/td><td>1<\/td><td>&pound;340<\/td>/.test(t));
-  ok('terms: every one of the ten packages is priced',
-    ['340','7,100','9,600','16,000','22,400','25,600','30,400','38,300','46,200','71,100']
-      .every(p => t.includes('&pound;' + p)));
+
+  /* Withdrawn 17 Dec 2026: the price list belongs on the pricing page and not
+     in the contract, the delivery budget is not a published commitment, and
+     the revision history is kept off this page to keep it summarised. */
+  ok('terms: carries no price table',
+    !/doctable/.test(t) && !/The packages, their annual price/.test(t));
+  ok('terms: quotes no package price',
+    !['340','7,100','9,600','16,000','22,400','25,600','30,400','38,300','46,200','71,100']
+      .some(n => t.includes('&pound;' + n)));
+  ok('terms: makes no delivery-budget promise',
+    !/delivery budget/i.test(t) && !/We publish the figure for your package/.test(t));
+  ok('terms: has no version-history section',
+    !/Version and revision history/.test(t) && !/id="s17"/.test(t));
+  ok('terms: nothing still points at the removed table or section',
+    !/figures above/.test(t) && !/prices in section 2/.test(t) && !/#s17/.test(t));
+  ok('terms: still carries a version number and an effective date',
+    /VERSION \d+\.\d+/.test(t) && /EFFECTIVE \d+ \w+ \d{4}/.test(t));
+  ok('terms: the five scoped packages are still named as contracted individually',
+    /are not sold through the website/.test(t) &&
+    /their published figures are starting prices/.test(t));
+
   ok('terms: tax treatment matches the Stripe prices (inclusive)',
     /inclusive of VAT or equivalent sales tax/.test(t) && /Nothing is added at checkout/.test(t));
   ok('terms: renewal, cancellation and the 14-day right are all stated',
@@ -224,10 +240,6 @@ await b.close(); srv.close();
     /90 days/.test(t) && /Export remains available to you throughout those 90 days/.test(t));
   ok('terms: no lien or right of retention over the founder\u2019s assets',
     /Nothing in these Terms gives us a lien, a security interest or a right of retention/.test(t));
-  ok('terms: a version number and a revision history are both on the page',
-    /VERSION \d+\.\d+/.test(t) && /Version and revision history/.test(t));
-  ok('terms: v1.0 subscribers keep their allowance to the end of their year',
-    /keeps the entitlements of that version/.test(t));
   ok('terms: contents list and headings agree',
     (t.match(/<h2 id="s(\d+)"/g) || []).length === (t.match(/<li><a href="#s(\d+)"/g) || []).length);
 
@@ -288,8 +300,7 @@ await b.close(); srv.close();
   ok('terms say the five scoped packages are not sold through the website',
     /are not sold through the website/.test(t) &&
     scoped.slice(0,4).every(p => t.includes(p)));
-  ok('terms version bumped and the change is in the revision history',
-    /VERSION 2\.1/.test(t) && /<tr><td>2\.1<\/td>/.test(t));
+  ok('terms carry a version number', /VERSION \d+\.\d+/.test(t));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
