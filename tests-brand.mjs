@@ -330,5 +330,15 @@ await b.close(); srv.close();
       .test(home.slice(home.indexOf("'Smart Validation'"), home.indexOf("'Plan &amp; Financials'"))));
 }
 
+/* The model is a financial model, and saying so costs one word. Kept
+   consistent across all three places the page mentions it. */
+{
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok('every mention of the three-statement model calls it a financial model',
+    !/three-statement model/.test(home) &&
+    (home.match(/three-statement financial model/g) || []).length === 3,
+    String((home.match(/three-statement[^,.]*/g) || []).join(' | ')));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
