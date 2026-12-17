@@ -303,5 +303,32 @@ await b.close(); srv.close();
   ok('terms carry a version number', /VERSION \d+\.\d+/.test(t));
 }
 
+/* ── 02 Validate names everything it returns ──
+   The stage produced all seven pieces from the start, but the public page
+   described three of them, so the deliverables a founder is actually
+   buying were invisible on the page that sells them. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const home = read('index.html');
+  const step = home.slice(home.indexOf("['02','Validate'"), home.indexOf("['03','Plan'"));
+
+  for (const piece of [
+    'business idea validation report', 'valuation by five expert methods',
+    'consolidated validation and valuation summary', 'investor readiness scorecard',
+    'funding strategy map', 'startup maturity heatmap', 'pitch readiness checklist'
+  ]) ok(`02 Validate names the ${piece}`, step.toLowerCase().includes(piece), step.slice(0, 80));
+
+  for (const method of ['Scorecard','Venture Capital','Risk Factor Summation','Berkus','Comparable'])
+    ok(`02 Validate names the ${method} method`, step.includes(method));
+
+  ok('02 Validate keeps the limitation statement',
+    /limits of the valuation are written inside the document/.test(step));
+  ok('02 Validate keeps regulatory findings advisory',
+    /the decision stays yours/.test(step));
+  ok('the Smart Validation card lists more than a score',
+    /investor readiness, funding strategy, maturity and pitch readiness/
+      .test(home.slice(home.indexOf("'Smart Validation'"), home.indexOf("'Plan &amp; Financials'"))));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
