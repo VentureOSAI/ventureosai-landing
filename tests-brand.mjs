@@ -340,5 +340,53 @@ await b.close(); srv.close();
     String((home.match(/three-statement[^,.]*/g) || []).join(' | ')));
 }
 
+/* ── what runs after the ten steps are done ──
+   The always-on list held three platform features and no ongoing output,
+   while the thing the platform actually does every month — work out what
+   is due, what threshold has been crossed and how the plan is tracking,
+   and email it — appeared nowhere on the site at all. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const home = read('index.html');
+  const always = home.slice(home.indexOf('const ALWAYS = ['), home.indexOf("document.getElementById('outs')"));
+
+  ok('the monthly operating run is published', /A monthly operating run/.test(always));
+  ok('it says when it runs and that it arrives by email',
+    /first of every month/.test(always) && /by email/.test(always), always.slice(0, 200));
+  ok('it names the ninety-day horizon the engine actually uses',
+    /ninety days/.test(always));
+  ok('the annual statutory cycle is published',
+    /annual statutory cycle/i.test(always));
+  ok('and says the accounts are prepared, never filed for you',
+    /never filed on your behalf/.test(always));
+  ok('hosting continuity is published', /A website that stays up/.test(always));
+
+  /* Nothing may claim the site is watched. Publishing checks the address
+     answers once; after that nothing looks at it again. */
+  ok('nothing claims the website is monitored',
+    !/monitor|uptime|always online|24\/7/i.test(always), always);
+
+  /* The review is monthly. "Continuously" was on the page and overstated
+     it, which is the kind of claim the release controls exist to stop. */
+  ok('step 10 no longer claims continuous review',
+    !/reviewed continuously/.test(home));
+  ok('step 10 says monthly instead',
+    /reviewed every month against the plan/.test(home));
+
+  /* Step 09 has to match the engine, which now prepares the accounts. */
+  const step9 = home.slice(home.indexOf("['09','Operate'"), home.indexOf("['10','Grow'"));
+  ok('step 09 says the year-end accounts are prepared',
+    /year-end accounts prepared from your own financial model/.test(step9), step9.slice(0, 120));
+  ok('step 09 names what the accounts contain',
+    /balance sheet, profit and loss, notes/.test(step9));
+  ok('step 09 keeps the prepared-not-filed boundary',
+    /Everything is prepared and nothing is filed/.test(step9));
+  ok('step 09 is not UK-specific',
+    /your jurisdiction requires/.test(step9) && !/Companies House|HMRC/.test(step9), step9);
+
+  ok('the plan card no longer counts three always-on capabilities',
+    !/the three always-on capabilities/.test(home));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
