@@ -443,5 +443,43 @@ await b.close(); srv.close();
     !/(Netlify|Stripe|Resend|Anthropic|SiteGround)/i.test(privacy));
 }
 
+/* ── the directory lists only tools that work ──
+   The page advertised 34 free tools. Fifteen called the model API from
+   the browser with no key and had never worked since they were deployed
+   in June; six more asked the visitor to paste their own API key; five
+   had no repository left to check. Nine run. A directory that sends a
+   founder to a failure is worse than a shorter directory. */
+{
+  const tools = fs.readFileSync(path.join(ROOT, 'tools/index.html'), 'utf8');
+  const home  = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+  const arr = /const TOOLS = (\[[\s\S]*?\]);/.exec(tools);
+  ok('the tools array still parses', !!arr);
+  const list = JSON.parse(arr[1]);
+
+  const WORKING = ['/', '/pivot', '/pricing', '/hire', '/cohort-readiness',
+                   '/compliance-pack', '/proposal-builder', '/pitch', '/time-audit'];
+  ok('the directory lists exactly the nine that work',
+     list.length === 9 && WORKING.every(p => list.some(t => t.p === p)),
+     list.map(t => t.p).join(' '));
+
+  /* The ones that fail must not be reachable from the page at all. */
+  for (const gone of ['/idea-validator', '/readiness-check', '/execution-debt',
+                      '/first-year', '/pre-bankability', '/sme-launch-pack',
+                      '/register-pack', '/funding-route', '/business-plan'])
+    ok(`${gone} is no longer listed`, !list.some(t => t.p === gone));
+
+  ok('no page still advertises thirty-four tools',
+     !/thirty-four/i.test(tools + home) && !/34 tools/i.test(tools + home));
+  ok('the tools page headline matches the count', /Nine tools, all free/.test(tools));
+  ok('the live badge matches', /9 TOOLS LIVE/.test(tools));
+  ok('the pricing card matches', /9 tools, nothing expires/.test(home));
+  ok('the hero link matches', /Nine standalone tools are free/.test(home));
+  ok('the page says the rest are being rebuilt rather than pretending',
+     /More are being rebuilt and will appear here as each is tested/.test(tools));
+  ok('an audience with no tools left is offered no filter',
+     /if \(!n\) return '';/.test(tools));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
