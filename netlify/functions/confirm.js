@@ -57,8 +57,8 @@ function codeFor(email) {
   return `VOSAI-${out}`;
 }
 
-/* What an ambassador receives, immediately, instead of the institutional
-   reply promising an architecture brief in five working days. */
+/* What an ambassador receives, immediately, in place of the reply written
+   for an institutional evaluator. */
 function ambassadorEmail({ first, code, link }) {
   const hi = first ? `Hi ${esc(first)},` : 'Hi,';
   return `<div style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;max-width:560px;">
@@ -132,8 +132,8 @@ export const handler = async (event) => {
     delete confirmed['form-name'];
 
     /* A community leader and a ministry want different things. The leader
-       wants their code; the ministry wants the architecture brief. Both
-       used to get the second one. */
+       wants their code; the ministry wants a considered reply. Both used
+       to get the second one. */
     const isAmbassador = String(confirmed.role || '').toLowerCase() === 'ambassador';
     if (isAmbassador) {
       confirmed.ambassador_code = codeFor(confirmed.email);

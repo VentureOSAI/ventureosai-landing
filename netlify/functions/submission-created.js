@@ -27,7 +27,7 @@ const esc = (s) => String(s == null ? '' : s)
 /* The confirmation email is the first thing either kind of enquirer reads.
    An ambassador is one click from a code, not from a five-day wait. */
 const AMB_LINE_HTML = 'Confirm your email address and your ambassador code is issued straight away &mdash; it arrives in this inbox, with the link to share.';
-const INST_LINE_HTML = 'Thanks for contacting VentureOS AI. Confirm your email address and your enquiry reaches us &mdash; a named person replies within five working days with the architecture brief and a proposed scope for a pilot.';
+const INST_LINE_HTML = 'Thanks for contacting VentureOS AI. Confirm your email address and your enquiry reaches us &mdash; a named person will reply to you directly, not an autoresponder.';
 
 function emailHtml(firstName, link, isAmbassador) {
   const hi = firstName ? `Hi ${esc(firstName)},` : 'Hi,';
@@ -78,8 +78,7 @@ ${isAmbassador
   ? `Confirm your email address and your ambassador code is issued straight
 away. It arrives in this inbox, with the link to share.`
   : `Confirm your email address and your enquiry reaches us. A named person
-replies within five working days with the architecture brief and a
-proposed scope for a pilot.`}
+will reply to you directly, not an autoresponder.`}
 
 Confirm here:
 ${link}

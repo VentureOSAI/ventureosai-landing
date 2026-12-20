@@ -623,8 +623,10 @@ await b.close(); srv.close();
   const inst = render('?s=ok');
   const ambv = render('?s=ok&r=amb');
 
-  ok('confirmed page, institutional: keeps the five-day promise',
-    /five working days/.test(inst.body.textContent) && /five working days/.test(inst.next.innerHTML));
+  ok('confirmed page, institutional: promises a named human, not a deadline',
+    /named person/.test(inst.body.textContent) &&
+    !/five working days|architecture brief/.test(inst.body.textContent + inst.next.innerHTML),
+    'he asked for the five-day deadline and the architecture brief gone from everywhere');
   ok('confirmed page, ambassador: the code is already issued',
     /code has been issued/.test(ambv.body.textContent));
   ok('confirmed page, ambassador: no five-day wait anywhere',
@@ -660,8 +662,8 @@ await b.close(); srv.close();
           /code is issued straight\s*away/.test(out) && !/five working days/.test(out) &&
           !/architecture brief/.test(out));
       } else {
-        ok(`opt-in ${fmt}, institutional: keeps the brief and the five days`,
-          /five working days/.test(out) && /architecture brief/.test(out));
+        ok(`opt-in ${fmt}, institutional: promises a named human, not a brief`,
+          /named person/.test(out) && !/five working days|architecture brief/.test(out));
       }
     }
   }
@@ -677,6 +679,37 @@ await b.close(); srv.close();
     /id="nextamb" hidden/.test(home) && /roleSel\.addEventListener\('change', sync\)/.test(home));
   ok('the ambassador panel promises no five-day wait',
     !/id="nextamb"[^>]*>[^<]*(five working days|architecture brief)/.test(home));
+
+  /* ── The withdrawn promise, guarded site-wide ──────────────────────
+     He asked for "architecture brief within five working days" gone
+     from everywhere, the brief included. Fixing the four places it
+     appeared is not the same as stopping it coming back, so this walks
+     every page and function rather than the ones changed that day. */
+  const SHIPPED = [];
+  (function walk(dir) {
+    for (const e of fs.readdirSync(path.join(ROOT, dir || '.'), { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git' || e.name.startsWith('.')) continue;
+      const rel = dir ? `${dir}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(rel);
+      else if (/\.(html|js)$/.test(e.name)) SHIPPED.push(rel);
+    }
+  })('');
+  ok('the sweep actually found the site', SHIPPED.length > 8, SHIPPED.length + ' files');
+  const WITHDRAWN = [/five working days/i, /5 working days/i, /architecture brief/i,
+                     /proposed scope for a pilot/i, /pilot scope/i];
+  const offenders = [];
+  for (const f of SHIPPED) {
+    const t = readf(f);
+    for (const re of WITHDRAWN) if (re.test(t)) offenders.push(`${f} (${re.source})`);
+  }
+  ok('the withdrawn promise appears nowhere that ships',
+    offenders.length === 0, offenders.join('; '));
+
+  /* The accessibility statement's own 2/10 working-day response time is a
+     different commitment to a different audience, and stays. */
+  ok('the accessibility response time is untouched',
+    /acknowledge within 2 working days and respond substantively within 10/.test(
+      readf('accessibility/index.html')));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

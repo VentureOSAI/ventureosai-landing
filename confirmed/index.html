@@ -136,7 +136,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 var S = new URLSearchParams(location.search).get('s') || 'ok';
 var VIEWS = {
   ok: { kicker:'Confirmed', title:"Your enquiry is confirmed",
-    body:"Your email is confirmed and your enquiry is with us. A named person will reply within five working days with the architecture brief and a proposed scope for a pilot.",
+    body:"Your email is confirmed and your enquiry is with us. A named person will reply to you directly \u2014 not an autoresponder, and not a sequence.",
     actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools now</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>',
     next:true },
   already: { kicker:'Already confirmed', title:'This one is already done',
@@ -152,9 +152,8 @@ var VIEWS = {
     body:'This is our fault, not yours. Try the link again in a few minutes. If it keeps failing, email hello@ventureosai.com and we will pick it up directly.',
     actions:'<a class="btn btn-ghost" href="mailto:hello@ventureosai.com">Email us</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' }
 };
-/* An ambassador and a ministry both land here. The ambassador's code is
-   already in their inbox, so telling them to wait five working days for
-   an architecture brief is both wrong and deflating. */
+/* An ambassador and a ministry both land here, and they are promised
+   different things. The ambassador's code is already in their inbox. */
 var AMB = new URLSearchParams(location.search).get('r') === 'amb';
 if (AMB && S === 'ok') {
   VIEWS.ok = { kicker:'Confirmed', title:'Your ambassador code is on its way',
@@ -173,7 +172,7 @@ if (v.next) document.getElementById('next').innerHTML =
   ? '<div class="card"><div class="kicker">What happens next</div><h3>Nothing. Your code works now</h3>'
     + '<p>There is no approval step. Share your link and any founder who subscribes through it is credited to you. Reply to the email with two or three times and we will run a walkthrough for your group.</p></div>'
   : '<div class="card"><div class="kicker">What happens next</div><h3>A reply from a named person</h3>'
-    + '<p>Within five working days, with the architecture brief and a proposed scope. No sequence, no drip campaign.</p></div>')
+    + '<p>Written by somebody who read your enquiry, answering what you actually asked. No sequence, no drip campaign.</p></div>')
 + '<div class="card"><div class="kicker">Not waiting on us</div><h3>The engine is live today</h3>'
 + '<p>Founders can start a venture now at &pound;340 a year, and the standalone tools stay free with no login.</p></div>'
 + '<div class="card"><div class="kicker">Changed your mind</div><h3>Leave whenever you like</h3>'
