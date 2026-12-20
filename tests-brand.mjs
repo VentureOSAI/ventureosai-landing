@@ -419,5 +419,29 @@ await b.close(); srv.close();
                                home.indexOf('Buying is subject to our') + 400)));
 }
 
+/* ── the Terms and the Privacy Policy must say the same thing ──
+   Both are linked side by side from the checkout footer. The Terms
+   promised 90 days of post-cancellation access so a founder can export;
+   the Privacy Policy said the venture was kept only while the
+   subscription was active. A founder who cancelled and relied on the
+   Terms would have found the other document saying it was already gone. */
+{
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const terms = read('terms/index.html'), privacy = read('privacy/index.html');
+
+  ok('the Terms promise 90 days after a subscription ends',
+    /We keep your venture data for 90 days after the end of the subscription/.test(terms));
+  ok('and the Privacy Policy retention row says 90 days too',
+    /for 90 days after it ends so you can export it or resubscribe/.test(privacy));
+  ok('the Privacy Policy no longer says the venture is kept only while active',
+    !/While your subscription is active\. Deleted within 30 days/.test(privacy));
+  ok('the right to ask for deletion at any time is kept',
+    /within 30 days of your asking us to delete it at any time/.test(privacy));
+  ok('the Privacy Policy carries a version and an effective date',
+    /VERSION \d+\.\d+/.test(privacy) && /EFFECTIVE \d+ \w+ \d{4}/.test(privacy));
+  ok('the Privacy Policy still names no supplier',
+    !/(Netlify|Stripe|Resend|Anthropic|SiteGround)/i.test(privacy));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
