@@ -646,6 +646,13 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
     <p class="perv-note">&pound;340 a year for a venture &mdash; the cost of &pound;28.33 a month, billed once
       a year rather than monthly. One subscription carries the whole chain and keeps the venture
       hosted and operating for as long as you subscribe. Larger packages carry more ventures.</p>
+    <p class="perv-note">Prices include VAT where it applies, and nothing is added at checkout.
+      Subscriptions renew each year at the price then published until cancelled, and you can
+      cancel at any time. Buying is subject to our
+      <a href="terms/index.html">Terms of Use</a> and
+      <a href="privacy/index.html">Privacy Policy</a>. Our payment provider acts as merchant of
+      record and issues your receipt; the terms it shows at its own checkout are its own, and
+      ours are the two linked here.</p>
 
     <div class="stack">
       <h3>The assembled version is not the cheap version</h3>
@@ -1310,10 +1317,47 @@ cSel.addEventListener('change', function(){
   if (o && o.dataset.dial && o.dataset.dial !== '+') dSel.value = o.dataset.dial;
 });
 
-const refParam = new URLSearchParams(location.search).get('ref');
+/* ── the ambassador's code ─────────────────────────────────────────────
+   We promise an ambassador "a code that tracks every founder who starts
+   through you". The code arrived in ?ref= and reached the enquiry form,
+   and stopped there: a founder who followed the link and then pressed
+   Start a venture went to checkout with nothing attached, so the one
+   moment worth tracking was the one that lost the code.
+
+   It now rides to Stripe as client_reference_id, which Stripe records
+   against the completed checkout, and it is kept for the visit so the
+   founder can read the page first and still be credited. */
+const REF_KEY = 'voai_ref';
+
+function readRef(){
+  const fromUrl = new URLSearchParams(location.search).get('ref');
+  /* Stripe accepts letters, numbers, hyphens and underscores here, so a
+     code that does not fit is dropped rather than sent and rejected at
+     the till, which would stop the founder paying at all. */
+  const clean = (v) => (v || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const fromUrlClean = clean(fromUrl);
+  if (fromUrlClean){
+    try { sessionStorage.setItem(REF_KEY, fromUrlClean); } catch (e) {}
+    return fromUrlClean;
+  }
+  try { return clean(sessionStorage.getItem(REF_KEY)); } catch (e) { return ''; }
+}
+
+const refParam = readRef();
 if (refParam){
-  document.getElementById('ref').value = refParam.slice(0,32);
-  document.getElementById('refhint').textContent = 'Referral code applied. Your ambassador will be credited.';
+  const field = document.getElementById('ref');
+  if (field) field.value = refParam;
+  const hint = document.getElementById('refhint');
+  if (hint) hint.textContent = 'Referral code applied. Your ambassador will be credited.';
+
+  /* Every checkout on the page, including the hero button. */
+  for (const a of document.querySelectorAll('a[href*="buy.stripe.com"]')){
+    try {
+      const u = new URL(a.href);
+      u.searchParams.set('client_reference_id', refParam);
+      a.href = u.toString();
+    } catch (e) { /* leave the link alone rather than break the sale */ }
+  }
 }
 
 const form = document.getElementById('waitlist');

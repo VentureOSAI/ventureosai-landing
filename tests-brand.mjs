@@ -388,5 +388,36 @@ await b.close(); srv.close();
     !/the three always-on capabilities/.test(home));
 }
 
+/* ── the ambassador's code has to survive to the till ──
+   We promise "a code that tracks every founder who starts through you".
+   ?ref= reached the enquiry form and stopped there: a founder who
+   followed the link and then pressed Start went to checkout with nothing
+   attached, losing the one event worth attributing. */
+{
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok('the code is carried to Stripe as client_reference_id',
+    /searchParams\.set\('client_reference_id', refParam\)/.test(home));
+  ok('it is applied to every checkout link on the page, not just the first',
+    /querySelectorAll\('a\[href\*="buy\.stripe\.com"\]'\)/.test(home));
+  ok('it is kept for the visit so reading the page first does not lose it',
+    /sessionStorage\.setItem\(REF_KEY/.test(home));
+  ok('a code is stripped to what Stripe accepts',
+    /replace\(\/\[\^A-Za-z0-9_-\]\/g, ''\)/.test(home));
+  ok('a bad link never stops the sale',
+    /leave the link alone rather than break the sale/.test(home));
+
+  /* The terms a buyer is bound by must be ours and readable before they
+     reach a checkout we do not control the wording of. */
+  ok('the Terms of Use are linked beside the prices',
+    /Buying is subject to our[\s\S]{0,120}terms\/index\.html/.test(home));
+  ok('the Privacy Policy is linked beside the prices',
+    /privacy\/index\.html">Privacy Policy<\/a>/.test(home));
+  ok('renewal and cancellation are stated before checkout',
+    /renew each year at the price then published until cancelled/.test(home));
+  ok('and no supplier is named while saying whose terms apply',
+    !/Stripe/i.test(home.slice(home.indexOf('Buying is subject to our') - 400,
+                               home.indexOf('Buying is subject to our') + 400)));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
