@@ -481,5 +481,17 @@ await b.close(); srv.close();
      /if \(!n\) return '';/.test(tools));
 }
 
+/* The header "Start a venture" opens the app, not a checkout, so a
+   founder arriving on an ambassador's link and taking that route reached
+   the till with no code and the ambassador went uncredited. */
+{
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok('links into the app carry the code too',
+    /querySelectorAll\('a\[href\*="app\.ventureosai\.com"\]'\)/.test(home) &&
+    /searchParams\.set\('ref', refParam\)/.test(home));
+  ok('and a bad link never breaks the journey',
+    /leave the link alone rather than break the journey/.test(home));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

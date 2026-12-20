@@ -1358,6 +1358,19 @@ if (refParam){
       a.href = u.toString();
     } catch (e) { /* leave the link alone rather than break the sale */ }
   }
+
+  /* And every link into the app. "Start a venture" in the header opens
+     the app rather than a checkout, so a founder who arrives on an
+     ambassador's link and takes that route would otherwise reach the
+     till with no code attached. The app reads ?ref= and carries it on
+     to its own checkout links. */
+  for (const a of document.querySelectorAll('a[href*="app.ventureosai.com"]')){
+    try {
+      const u = new URL(a.href);
+      u.searchParams.set('ref', refParam);
+      a.href = u.toString();
+    } catch (e) { /* leave the link alone rather than break the journey */ }
+  }
 }
 
 const form = document.getElementById('waitlist');
