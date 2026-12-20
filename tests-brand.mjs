@@ -493,5 +493,191 @@ await b.close(); srv.close();
     /leave the link alone rather than break the journey/.test(home));
 }
 
+
+/* ───────────────────────────────────────────────────────────────────
+   AMBASSADOR TERMS AND THE AMBASSADOR WELCOME
+
+   These assert what a reader actually receives, not that the source
+   mentions a flag. The scoped-package bug this morning passed a test
+   that only checked the source named `scoped`, while every renderer
+   still showed "Start yearly". So the confirmation page is executed
+   here, and the email builders are called, rather than grepped.
+   ─────────────────────────────────────────────────────────────────── */
+{
+  const readf = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const amb = readf('ambassadors/index.html');
+  const home = readf('index.html');
+  const confirmJs = readf('netlify/functions/confirm.js');
+  const subJs = readf('netlify/functions/submission-created.js');
+
+  // ── the page exists and is versioned ──
+  ok('ambassador terms page exists', amb.length > 2000);
+  ok('ambassador terms carry a version', /VERSION 1\.0/.test(amb));
+  ok('ambassador terms carry an effective date', /EFFECTIVE 20 DECEMBER 2026/.test(amb));
+  ok('ambassador terms title is its own', /<title>Ambassador Terms \| VentureOS AI<\/title>/.test(amb));
+  ok('ambassador terms canonical points at itself',
+    /canonical[^>]+ventureosai\.com\/ambassadors\//.test(amb));
+
+  // ── every commitment confirmed is actually on the page ──
+  const COMMITMENTS = [
+    ['credit attaches at payment',      /attached at the moment of payment/i],
+    ['last code before payment wins',   /carried most recently is the one recorded/i],
+    ['credit lasts while they subscribe', /for as long as that founder keeps subscribing/i],
+    ['code does not expire',            /does not expire while you are an ambassador/i],
+    ['public naming needs both consents', /only with your permission and the founder/i],
+    ['counts, not identities',          /will not tell you who they are/i],
+    ['disclosure when posting',         /say that you are an ambassador/i],
+    ['not an agent or employee',        /not our employee, our agent/i],
+    ['cannot offer discounts or prices', /cannot offer a discount, agree a price/i],
+    ['may leave at any time',           /stop being an ambassador at any time/i],
+    ['existing credit survives leaving', /already credited to you stays credited to you/i],
+    ['code withdrawn for misrepresentation', /withdraw a code if it is used to misrepresent/i],
+    ['nobody is paid for recruiting',   /not paid, by us or by anyone/i],
+    ['no commission or referral fee',   /no commission, no revenue share and no referral fee/i],
+    ['changes are not retrospective',   /never retrospectively/i]
+  ];
+  for (const [name, re] of COMMITMENTS) ok(`ambassador terms: ${name}`, re.test(amb));
+
+  // ── it does not promise the credit list he declined to commit to ──
+  ok('ambassador terms do not claim a public list already exists',
+    !/(public list|list of ventures and (the )?leaders|leaderboard)/i.test(amb),
+    'he is not content to commit to a public credit list before the first venture exists');
+  ok('ambassador terms say naming is conditional, not scheduled',
+    /We will name you publicly/.test(amb) && !/we publish a list/i.test(amb));
+
+  // ── no vendor is named, per the standing instruction ──
+  for (const v of ['Netlify', 'Resend', 'Stripe', 'SiteGround']) {
+    ok(`ambassador terms name no supplier: ${v}`, !new RegExp(v, 'i').test(amb));
+  }
+
+  // ── reachable from the site ──
+  ok('footer links the ambassador terms',
+    /<li><a href="ambassadors\/index\.html">Ambassador Terms<\/a><\/li>/.test(home));
+  ok('the ambassador section links its terms',
+    /Nobody is paid for recruiting[\s\S]{0,200}ambassadors\/index\.html/.test(home));
+
+  // ── the code generator ──
+  const CODE_RE = /const CODE_ALPHABET = '([A-Z0-9]+)';/;
+  const alpha = (confirmJs.match(CODE_RE) || [])[1] || '';
+  ok('code alphabet is defined', alpha.length === 32, alpha.length + ' chars');
+  for (const ch of ['O', '0', 'I', '1']) {
+    ok(`code alphabet excludes the misheard character ${ch}`, !alpha.includes(ch));
+  }
+  const crypto = await import('node:crypto');
+  const codeFor = (email, secret = 'vosai') => {
+    const h = crypto.createHmac('sha256', secret).update(String(email).trim().toLowerCase()).digest();
+    let out = ''; for (let i = 0; i < 4; i++) out += alpha[h[i] % alpha.length];
+    return `VOSAI-${out}`;
+  };
+  ok('a code is stable for one address', codeFor('ama@hub.gh') === codeFor('AMA@HUB.GH  '));
+  ok('a code differs between addresses', codeFor('ama@hub.gh') !== codeFor('kofi@accra.io'));
+  ok('a code is shaped VOSAI-XXXX', /^VOSAI-[A-Z0-9]{4}$/.test(codeFor('x@y.z')));
+  ok('confirm.js derives the code from the email, not at random',
+    /codeFor\(confirmed\.email\)/.test(confirmJs) && !/randomBytes|Math\.random/.test(confirmJs),
+    'one person must not be able to mint several codes by resubmitting');
+
+  // ── the ambassador is actually emailed, which is what was missing ──
+  ok('confirm.js emails the ambassador themselves',
+    /to: \[confirmed\.email\]/.test(confirmJs),
+    'before this, the only email on confirmation went to the admin');
+  ok('the ambassador email carries the code in its subject',
+    /subject: `Your ambassador code: \$\{confirmed\.ambassador_code\}`/.test(confirmJs));
+  ok('the ambassador email carries a ready-to-paste link',
+    /\$\{SITE_URL\}\/\?ref=\$\{encodeURIComponent\(confirmed\.ambassador_code\)\}/.test(confirmJs));
+  ok('the ambassador email links the terms',
+    /\/ambassadors\//.test(confirmJs));
+  ok('the ambassador email offers a walkthrough',
+    /walkthrough/i.test(confirmJs));
+  ok('a failed send cannot lose the signup',
+    /try \{[\s\S]{0,1400}catch \(e\) \{[\s\S]{0,300}Ambassador email threw/.test(confirmJs));
+  ok('the code is stored against the record',
+    /confirmed\.ambassador_code = codeFor/.test(confirmJs));
+}
+
+
+/* ── Executed, not grepped ──────────────────────────────────────────
+   The confirmation page and both email builders are run here with each
+   role, and the output inspected. A test that only checked the source
+   named a flag is exactly what let the scoped packages keep selling. */
+{
+  const readf = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+  // ── run the confirmed page's script under each role ──
+  const page = readf('confirmed/index.html');
+  const script = page.split('<script>').pop().split('</script>')[0];
+  const render = (search) => {
+    const ids = {};
+    const el = (id) => (ids[id] = ids[id] || { textContent: '', innerHTML: '', style: {} });
+    const sandbox = {
+      location: { search },
+      document: { getElementById: el },
+      URLSearchParams,
+      Date
+    };
+    new Function('location', 'document', 'URLSearchParams', 'Date', script)(
+      sandbox.location, sandbox.document, URLSearchParams, Date
+    );
+    return ids;
+  };
+
+  const inst = render('?s=ok');
+  const ambv = render('?s=ok&r=amb');
+
+  ok('confirmed page, institutional: keeps the five-day promise',
+    /five working days/.test(inst.body.textContent) && /five working days/.test(inst.next.innerHTML));
+  ok('confirmed page, ambassador: the code is already issued',
+    /code has been issued/.test(ambv.body.textContent));
+  ok('confirmed page, ambassador: no five-day wait anywhere',
+    !/five working days/.test(ambv.body.textContent) &&
+    !/five working days/.test(ambv.next.innerHTML) &&
+    !/architecture brief/.test(ambv.next.innerHTML),
+    'an ambassador was being told to wait five days for an architecture brief');
+  ok('confirmed page, ambassador: says there is no approval step',
+    /no approval step/i.test(ambv.next.innerHTML));
+  ok('confirmed page, ambassador: offers the terms',
+    /ambassadors\/index\.html/.test(ambv.actions.innerHTML));
+  ok('confirmed page: the two roles render different titles',
+    inst.title.textContent !== ambv.title.textContent);
+  ok('confirmed page: an unknown status still renders an error view',
+    /could not confirm/i.test(render('?s=nonsense').title.textContent));
+
+  // ── run both opt-in email builders under each role ──
+  const subSrc = readf('netlify/functions/submission-created.js')
+    .replace(/^import .*$/gm, '')
+    .replace(/^export /gm, '');
+  const builders = new Function(`${subSrc}\nreturn { emailHtml, emailText };`)();
+
+  for (const [kind, isAmb] of [['institutional', false], ['ambassador', true]]) {
+    const html = builders.emailHtml('Ama', 'https://x/confirm', isAmb);
+    const text = builders.emailText('Ama', 'https://x/confirm', isAmb);
+    for (const [fmt, out] of [['html', html], ['text', text]]) {
+      ok(`opt-in ${fmt}, ${kind}: greets them by name`, /Ama/.test(out));
+      ok(`opt-in ${fmt}, ${kind}: carries the confirm link`, out.includes('https://x/confirm'));
+      ok(`opt-in ${fmt}, ${kind}: leaves no unrendered template hole`,
+        !/\$\{/.test(out) && !/undefined/.test(out));
+      if (isAmb) {
+        ok(`opt-in ${fmt}, ambassador: promises the code, not a brief`,
+          /code is issued straight\s*away/.test(out) && !/five working days/.test(out) &&
+          !/architecture brief/.test(out));
+      } else {
+        ok(`opt-in ${fmt}, institutional: keeps the brief and the five days`,
+          /five working days/.test(out) && /architecture brief/.test(out));
+      }
+    }
+  }
+  ok('opt-in subject follows the role',
+    /Confirm your email and your ambassador code is issued/.test(
+      readf('netlify/functions/submission-created.js')));
+
+  // ── the panel beside the form follows the role ──
+  const home = readf('index.html');
+  ok('the form offers both next-step panels',
+    /id="nextinst"/.test(home) && /id="nextamb"/.test(home));
+  ok('the ambassador panel starts hidden and is revealed by the role',
+    /id="nextamb" hidden/.test(home) && /roleSel\.addEventListener\('change', sync\)/.test(home));
+  ok('the ambassador panel promises no five-day wait',
+    !/id="nextamb"[^>]*>[^<]*(five working days|architecture brief)/.test(home));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -967,9 +967,10 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
           <h3>Ask us anything, before you commit</h3>
           <p>Institutional evaluators &mdash; ministries, banks, DFIs, universities &mdash; can request the architecture brief, the jurisdiction model and a live walkthrough against a venture of your choosing. No logo wall, no borrowed credibility: what we show you is the working system.</p>
         </div>
-        <div class="card" style="margin-bottom:14px">
+        <div class="card" style="margin-bottom:14px" id="nextcard">
           <div class="kicker">What happens next</div>
-          <p>A confirmation email you must click &mdash; check spam if it is not in your inbox. Then a reply from a named person within five working days, with the architecture brief and a proposed scope for a pilot. No sequence, no drip campaign.</p>
+          <p id="nextinst">A confirmation email you must click &mdash; check spam if it is not in your inbox. Then a reply from a named person within five working days, with the architecture brief and a proposed scope for a pilot. No sequence, no drip campaign.</p>
+          <p id="nextamb" hidden>A confirmation email you must click &mdash; check spam if it is not in your inbox. Your ambassador code is issued the moment you click it, with the link to share and a note on introducing your first founder. There is no approval step and nothing to wait for. See the <a href="ambassadors/index.html">Ambassador Terms</a>.</p>
         </div>
         <div class="card">
           <div class="kicker">Your data</div>
@@ -989,6 +990,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <h2>Bring your region with you</h2>
         <p>If you run a hub, a cohort, a campus, a branch network or a constituency, you can bring the founders in it onto the engine under your own code &mdash; and be credited for the ventures created there.</p>
         <a class="btn btn-glow" href="#join">Request an ambassador code</a>
+        <p style="margin:12px 0 0;font-size:.9rem;color:var(--slate)">Nobody is paid for recruiting, and a code costs nothing. What it does and how long it lasts is set out in the <a href="ambassadors/index.html">Ambassador Terms</a>.</p>
         <div class="share">
           <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fventureosai.com" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://wa.me/?text=https%3A%2F%2Fventureosai.com" target="_blank" rel="noopener">WhatsApp</a>
@@ -1059,6 +1061,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <ul>
           <li><a href="privacy/index.html">Privacy Policy</a></li>
           <li><a href="terms/index.html">Terms of Use</a></li>
+          <li><a href="ambassadors/index.html">Ambassador Terms</a></li>
           <li><a href="cookies/index.html">Cookie Policy</a></li>
           <li><a href="accessibility/index.html">Accessibility</a></li>
         </ul>
@@ -1299,6 +1302,19 @@ const ROLES = [
 const roleSel = document.getElementById('role');
 roleSel.innerHTML = ROLES.map(function(r){
   return '<option value="'+r[0]+'">'+r[1]+'</option>'; }).join('');
+
+/* A hub leader and a ministry are promised different things, so the
+   panel beside the form follows whichever they have picked. */
+(function(){
+  var inst = document.getElementById('nextinst'), amb = document.getElementById('nextamb');
+  if (!inst || !amb) return;
+  function sync(){
+    var isAmb = roleSel.value === 'ambassador';
+    inst.hidden = isAmb; amb.hidden = !isAmb;
+  }
+  roleSel.addEventListener('change', sync);
+  sync();
+})();
 
 /* Every ISO 3166-1 country with a dialling code. Names from ICU, codes
    from the libphonenumber dataset, generated rather than typed, and
