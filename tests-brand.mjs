@@ -859,6 +859,22 @@ await b.close(); srv.close();
   }
   ok('the footer still says data is processed under UK GDPR',
      /processed under UK GDPR/.test(home));
+
+  /* Removed 27 December 2026 for the same reason as the footer line: an
+     evaluator met it as a headline on the About page rather than as small
+     print. Swept site-wide, not just where it was found. */
+  for (const f of fs.readdirSync(ROOT, { withFileTypes: true })
+                    .flatMap(e => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules'
+                      ? [path.join(e.name, 'index.html')] : (e.name.endsWith('.html') ? [e.name] : []))
+                    .filter(f => fs.existsSync(path.join(ROOT, f)))) {
+    const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    ok(`${f} volunteers no certification gap`,
+       !/independent security certification/i.test(t) && !/ISO ?27001/i.test(t));
+  }
+  ok('the About page still says what it does not claim',
+     /What we do not claim/.test(fs.readFileSync(path.join(ROOT, 'about/index.html'), 'utf8'))
+     && /will not invent them/.test(fs.readFileSync(path.join(ROOT, 'about/index.html'), 'utf8')),
+     'the box must keep its remaining statement rather than be emptied');
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
