@@ -483,6 +483,23 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
 }
+
+/* The header needs 893px of room, but the nav only collapsed at 780px,
+   so between 781 and 900 the Sign in button sat outside the viewport and
+   every page scrolled sideways. The 780px query also resets typography
+   and collapses the grids, so raising it wholesale would change far more
+   than the header; this band collapses the header alone and leaves the
+   rest as it was. Last in the file, so it beats the min-width:781px
+   rule that hides the in-nav Sign in link. */
+@media (min-width:781px) and (max-width:960px){
+  .nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--paper);
+    border-bottom:1px solid var(--line);flex-direction:column;padding:12px;gap:2px;margin:0}
+  .nav.open{display:flex}
+  .nav a{padding:12px}
+  .nav-signin{display:block}
+  .navtoggle{display:block}
+  .hdr .btn-hdr{display:none}
+}
 </style>
 <link rel="stylesheet" href="/brand.css">
 </head>

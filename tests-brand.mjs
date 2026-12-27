@@ -1087,5 +1087,66 @@ await b.close(); srv.close();
 }
 
 
+/* ── Dev files are not published, and the header fits ───────────────────
+   publish = "." serves the repository root, so everything beside the
+   pages was public too. /tests-brand.mjs — this file — is a specification
+   in all but name: it lists the engine's artefacts, the price ladder and
+   the competitor positioning. It is now deleted during the build, and the
+   files that must stay for the build are refused by forced rules.
+   Fixed 27 December 2026. */
+{
+  const toml = fs.readFileSync(new URL('./netlify.toml', import.meta.url), 'utf8');
+
+  ok('the build removes the test file from the deploy',
+     /command\s*=\s*"[^"]*rm -f[^"]*tests-brand\.mjs/.test(toml));
+
+  /* Each [[redirects]] block is checked on its own. The first version
+     used one regex across the file and a neighbouring block's force =
+     true satisfied a rule whose own force had been turned off — the
+     negative control caught it. */
+  const blocks = toml.split('[[redirects]]').slice(1);
+  const ruleFor = path => blocks.find(b => new RegExp('from\\s*=\\s*"' +
+    path.replace(/[.*/]/g, c => '\\' + c) + '"').test(b));
+
+  for (const p of ['/tests-brand.mjs', '/package.json', '/package-lock.json',
+                   '/netlify.toml', '/netlify/*']) {
+    const blk = ruleFor(p);
+    ok(`${p} has a rule of its own`, !!blk);
+    ok(`${p} is refused with 404`, !!blk && /status\s*=\s*404/.test(blk));
+    ok(`${p} forces it, so the file cannot win`, !!blk && /force\s*=\s*true/.test(blk));
+  }
+
+  /* The functions answer on /.netlify/functions/*, a different path from
+     the /netlify/* source directory blocked above. If that were ever
+     blocked the whole signup flow would go down silently. */
+  ok('the functions path is not caught by the source-directory rule',
+     !/from\s*=\s*"\/\.netlify/.test(toml) || !/from\s*=\s*"\/\.netlify\/[\s\S]{0,120}?status\s*=\s*404/.test(toml));
+  ok('the confirm route still reaches its function',
+     /from\s*=\s*"\/confirm"[\s\S]{0,120}?status\s*=\s*200/.test(toml));
+
+  /* The header needs 893px but the nav only collapsed at 780, so every
+     page scrolled sideways between 781 and 900. */
+  const pages = fs.readdirSync(new URL('.', import.meta.url))
+    .filter(f => f.endsWith('.html'))
+    .concat(fs.readdirSync(new URL('.', import.meta.url), { withFileTypes: true })
+      .filter(d => d.isDirectory() && !['netlify', 'node_modules', '.git'].includes(d.name))
+      .map(d => d.name + '/index.html'))
+    .filter(f => { try { fs.accessSync(new URL('./' + f, import.meta.url)); return true; }
+                   catch { return false; } });
+
+  let checked = 0;
+  for (const f of pages) {
+    const t = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+    if (!t.includes('navtoggle')) continue;
+    checked++;
+    ok(`${f} collapses its header through the 781-960 band`,
+       t.includes('@media (min-width:781px) and (max-width:960px)'));
+    ok(`${f} keeps Sign in reachable once collapsed`,
+       /\(min-width:781px\) and \(max-width:960px\)\{[\s\S]{0,600}?\.nav-signin\{display:block\}/.test(t));
+  }
+  ok('every page with a nav was checked', checked === 11);
+}
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
