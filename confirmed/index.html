@@ -179,8 +179,14 @@ var VIEWS = {
     body:"Your email is confirmed and your enquiry is with us. A named person will reply to you directly \u2014 not an autoresponder, and not a sequence.",
     actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools now</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>',
     next:true },
-  already: { kicker:'Already confirmed', title:'This one is already done',
-    body:"That link has been used, so your enquiry is already with us. Nothing more to do. If you are not sure it came through, email hello@ventureosai.com and we will check.",
+  /* This used to say "Nothing more to do", which is true for someone
+     who clicks the same email twice and false for someone who has just
+     sent a second enquiry and reached for the older message. Each
+     enquiry gets its own link, so the older one does nothing and the
+     new enquiry stays unconfirmed — and nobody is told. That happened
+     in testing and would have cost a real enquiry silently. */
+  already: { kicker:'Already used', title:'That link has already been used',
+    body:"If this is the enquiry you sent earlier, it is already with us and there is nothing more to do. But if you have just sent us another one, open the most recent email we sent you and use the link in that — every enquiry gets its own link, and an older one will not confirm a newer enquiry. If you are not sure which is which, email hello@ventureosai.com and we will check.",
     actions:'<a class="btn btn-primary" href="../tools/index.html">Use the free tools</a><a class="btn btn-ghost" href="../index.html">Back to the homepage</a>' },
   expired: { kicker:'Link expired', title:'That link has expired',
     body:'Confirmation links last 7 days. Yours has passed that, so the pending record was deleted. Send the enquiry again and a fresh link will arrive in a minute.',

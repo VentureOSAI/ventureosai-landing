@@ -11,7 +11,8 @@
  */
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
-import { shape, draft, draftHtml, subjectFor, money, SETUP_MARK } from './_pilotreply.js';
+import { shape, draft, draftHtml, subjectFor, money, SETUP_MARK,
+         bankMissing, BANK_FIELDS } from './_pilotreply.js';
 import { shell, paras, esc, textShell, INK, SLATE, EMERALD } from './_email.js';
 
 const SITE_URL   = process.env.SITE_URL   || 'https://ventureosai.com';
@@ -174,19 +175,37 @@ export default async (request) => {
       figs.push(['Volume', 'not given']);
     }
 
-    const warn = !sh.known
-      ? `<div class="warn"><b>No usable number was submitted.</b> The draft asks for the annual
-         volume instead of quoting one.</div>`
-      : !sh.withinLadder
-        ? `<div class="warn"><b>Above the published ladder.</b> The indicative totals beside are for
-           you only and are <i>not</i> in the draft: they assume the founder count is the annual
-           venture count, which the form does not ask. The draft commits to the rate and asks the
-           question.</div>`
-        : (sh.setupApproved ? '' :
-           `<div class="warn"><b>${esc(SETUP_MARK)} is in the draft.</b> £15,000 was derived for the
-            sovereign package — 21.1% of its £71,100 — and nothing approves it at this tier, where it
-            would exceed the annual fee. Put a figure in before sending; the send is refused while
-            the marker is there.</div>`);
+    /* A list, not a chain. Two of these can be true at once — an
+       above-ladder enquiry with the bank details unset — and the old
+       ternary could only ever show the first. The setup-fee branch it
+       also carried is gone: the fee is computed now, so the condition
+       could never fire. */
+    const warns = [];
+    if (!sh.known)
+      warns.push(`<b>No usable number was submitted.</b> The draft asks for the annual
+        volume instead of quoting one.`);
+    else if (!sh.withinLadder)
+      warns.push(`<b>Above the published ladder.</b> The indicative totals beside are for
+        you only and are <i>not</i> in the draft: they assume the founder count is the
+        annual venture count, which the form does not ask. The draft commits to the rate
+        and asks the question.`);
+
+    /* The draft drops the account block when the details are unset and
+       falls back to "sent with the invoice" — legitimate output, and
+       therefore silent. A configuration change would otherwise show up
+       only as a quietly shorter email. Warned, not blocked: sending
+       without the block is a reasonable thing to do on purpose. */
+    const missingBank = bankMissing();
+    if (missingBank.length)
+      warns.push(`<b>The account details are not in this draft.</b>
+        ${missingBank.length === BANK_FIELDS.length
+          ? 'None of the bank variables are set on the site.'
+          : 'These are unset: ' + missingBank.map(esc).join(', ') + '.'}
+        The draft says the details follow with the invoice, which is legitimate — send it
+        if that is what you want. If you expected the account block, the variables are not
+        reaching the function.`);
+
+    const warn = warns.map((w) => `<div class="warn">${w}</div>`).join('');
 
     return reply(page('Pilot reply', `
       <h1>${esc(rec.organisation || rec.email)}</h1>

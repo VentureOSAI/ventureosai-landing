@@ -1500,5 +1500,40 @@ await b.close(); srv.close();
 }
 
 
+/* ── Two silent failures made audible ───────────────────────────────────
+   Both were cases where the system did something legitimate-looking and
+   told nobody, which is the shape of fault that has cost the most time
+   on this site. 27 December 2026. */
+{
+  /* The confirmation page told anyone who clicked a used link that there
+     was "nothing more to do". True for a double click; false, and
+     expensive, for someone who has just sent a second enquiry and
+     reached for the older email — their new enquiry stays unconfirmed
+     and no one is notified. */
+  const conf = fs.readFileSync(new URL('./confirmed/index.html', import.meta.url), 'utf8');
+  const already = (conf.match(/already:\s*\{[\s\S]*?\},/) || [''])[0];
+  ok('the already-used message exists', already.length > 100);
+  ok('it no longer says nothing more to do without qualifying it',
+     !/Nothing more to do\./.test(already));
+  ok('it tells them to open the most recent email',
+     /most recent email/.test(already));
+  ok('it explains that each enquiry has its own link',
+     /own link/.test(already));
+
+  /* The review page drops the account block when the bank variables are
+     unset and falls back to wording that is legitimate — so the failure
+     is invisible. Warned, not blocked. */
+  const rv = fs.readFileSync(new URL('./netlify/functions/pilot-review.js', import.meta.url), 'utf8');
+  ok('the review page checks whether the bank details are set', rv.includes('bankMissing()'));
+  ok('it warns rather than refusing the send',
+     /account details are not in this draft/.test(rv)
+     && !/bankMissing\(\)[\s\S]{0,400}?return reply\(page\('Setup/.test(rv));
+  ok('it names which variables are unset', rv.includes("missingBank.map(esc).join"));
+  /* Several warnings can be true at once; the old chain showed one. */
+  ok('warnings are a list, not a chain', /const warns = \[\]/.test(rv));
+  ok('the dead setup-fee branch is gone', !/sh\.setupApproved \? '' :/.test(rv));
+}
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
