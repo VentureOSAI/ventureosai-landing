@@ -1100,8 +1100,15 @@ await b.close(); srv.close();
 {
   const toml = fs.readFileSync(new URL('./netlify.toml', import.meta.url), 'utf8');
 
-  ok('the build removes the test file from the deploy',
-     /command\s*=\s*"[^"]*rm -f[^"]*tests-brand\.mjs/.test(toml));
+  /* Every test file at the root, not just this one — the publish
+     directory is the repository root, so each is otherwise served. */
+  const buildCmd = (toml.match(/command\s*=\s*"([^"]*)"/) || [, ''])[1];
+  for (const f of fs.readdirSync(new URL('.', import.meta.url))
+         .filter((n) => /^tests-.*\.mjs$/.test(n)))
+    ok(`the build removes ${f} from the deploy`, buildCmd.includes(f));
+  const tblk = toml.split('[[redirects]]').slice(1)
+    .find((b) => /from\s*=\s*"\/tests-\*"/.test(b));
+  ok('and the /tests-* path is refused', !!tblk && /status\s*=\s*404/.test(tblk) && /force\s*=\s*true/.test(tblk));
 
   /* Each [[redirects]] block is checked on its own. The first version
      used one regex across the file and a neighbouring block's force =
@@ -1366,6 +1373,73 @@ await b.close(); srv.close();
       .map((m) => m[1]).filter((t) => !/…|\.\.\./.test(t));
     for (const r of restores)
       ok(`${name}: the JS restores "${r}", which is the button's own label`, r === labelOf(src));
+  }
+}
+
+
+/* ── The review page actually runs ──────────────────────────────────────
+   It shipped returning { statusCode, headers, body } — the v1 Lambda
+   shape — from a v2 handler, which Netlify rejects with "Function
+   returned an unsupported value. Accepted types are 'Response' or
+   'undefined'". Every visit was a 502. The route registered and the
+   deploy was green, so nothing in the deploy record showed it; only
+   invoking the handler does. These tests invoke it. */
+{
+  const R = await import('./netlify/functions/pilot-review.js');
+  const B = await import('@netlify/blobs');
+  const stubbed = typeof B.__stores !== 'undefined';
+  ok('the suite runs with the blobs stub',
+     stubbed, 'run it as: node --import ./tests-loader.mjs tests-brand.mjs');
+
+  /* Structural: a v2 function must never return the v1 object. */
+  for (const f of fs.readdirSync(new URL('./netlify/functions/', import.meta.url))
+         .filter((n) => n.endsWith('.js'))) {
+    const src = fs.readFileSync(new URL('./netlify/functions/' + f, import.meta.url), 'utf8');
+    const isV2 = /export\s+const\s+config\s*=/.test(src) && /export\s+default/.test(src);
+    if (!isV2) continue;
+    ok(`${f} is a v2 function and returns Response, never statusCode`,
+       !/statusCode\s*:/.test(src),
+       'a v2 handler returning the v1 object answers 502');
+  }
+
+  if (stubbed) {
+    const store = B.getStore({ name: 'waitlist' });
+    const id = 'testdraft1';
+    const rec = {
+      id, created_at: new Date().toISOString(), email: 'minister@example.gov',
+      organisation: 'Ministry of Enterprise', country: 'Ghana', founders: '64',
+      subject: 'Your ninety-day pilot — Ghana, Campus',
+      body: 'Dear Ama,\n\nSETUP\n£9,650 once.\n\nMohammad Bukkar'
+    };
+    await store.setJSON(R.keyFor(id), rec);
+    const url = 'https://ventureosai.com/pilot-review?t=' + R.tokenFor(id);
+
+    const res = await R.default(new Request(url));
+    ok('a valid link returns a Response', res instanceof Response);
+    ok('and renders', res.status === 200, 'got ' + res.status);
+    const html = await res.text();
+    ok('the page names the organisation', html.includes('Ministry of Enterprise'));
+    ok('the page shows the package', html.includes('Campus'));
+    ok('the page shows the pilot fee', html.includes('£5,600'));
+    ok('the page shows the computed setup fee', html.includes('£9,650'));
+    ok('the draft is editable', /<textarea[^>]*name="body"/.test(html));
+    ok('the page refuses indexing', html.includes('noindex'));
+    ok('and is not cached', res.headers.get('cache-control') === 'no-store');
+
+    /* The send is refused while a marker is in the body. */
+    const bad = await R.default(new Request(url, { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ body: 'Dear Ama, ' + (await import('./netlify/functions/_pilotreply.js')).SETUP_MARK }).toString() }));
+    ok('a body carrying the marker is refused', bad.status === 400);
+
+    /* A spent link is closed. */
+    await store.setJSON(R.keyFor(id), { ...rec, sent_at: new Date().toISOString() });
+    const spent = await R.default(new Request(url));
+    ok('a link already used is closed', spent.status === 410);
+
+    /* A forged token never reaches a draft. */
+    const forged = await R.default(new Request('https://x/pilot-review?t=' + id + '.' + 'a'.repeat(32)));
+    ok('a forged token is refused', forged.status === 410);
   }
 }
 

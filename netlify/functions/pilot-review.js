@@ -73,11 +73,15 @@ const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head>
   .done{border:1px solid var(--emerald);background:#ECFDF5;border-radius:9px;padding:15px}
 </style></head><body><div class="card">${inner}</div></body></html>`;
 
-const reply = (html, status = 200) => ({
-  statusCode: status,
+/* A Response, not { statusCode, headers, body }. Exporting a default
+   handler with a config makes this a v2 function, and a v2 handler that
+   returns the v1 Lambda object is not a valid response — Netlify answers
+   502 and the page never renders. The input side was already v2
+   (request.url, request.method, request.text()); only this was v1. */
+const reply = (html, status = 200) => new Response(html, {
+  status,
   headers: { 'Content-Type': 'text/html; charset=utf-8',
-             'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
-  body: html
+             'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
 });
 
 const gone = (msg) => reply(page('Not available',

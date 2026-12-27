@@ -6,7 +6,7 @@
   # and it was publicly fetchable at /tests-brand.mjs. Deleting it here
   # removes it from the deploy; the repository keeps it. The rules below
   # close the same door on the files that have to stay for the build.
-  command = "rm -f tests-brand.mjs"
+  command = "rm -f tests-brand.mjs tests-loader.mjs tests-loader-hooks.mjs tests-blobs-stub.mjs"
   functions = "netlify/functions"
 
 # Pretty URL for the confirmation link in the email.
@@ -57,6 +57,12 @@
 
 [[redirects]]
   from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests-*"
   to = "/404.html"
   status = 404
   force = true
