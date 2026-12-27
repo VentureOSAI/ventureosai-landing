@@ -100,8 +100,11 @@ display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:.79
   <div id="next" style="margin-bottom:76px"></div>
 </div></div></main>
 
-<footer class="ftr"><div class="wrap">
-  <svg viewBox="2 -2 438 104" role="img" aria-label="VentureOS AI">
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <svg viewBox="2 -2 438 104" role="img" aria-label="VentureOS AI">
         <defs>
           <linearGradient id="gC" x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#06B6D4"/>
@@ -123,13 +126,50 @@ display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:.79
         </g>
         <text x="398" y="60" font-family="Space Grotesk,system-ui,sans-serif" font-size="24" font-weight="700" fill="url(#gC)">AI</text>
       </svg>
-  <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
-  <p><a href="../index.html">Home</a> &nbsp;&middot;&nbsp; <a href="../tools/index.html">Free tools</a> &nbsp;&middot;&nbsp; <a href="../privacy/index.html">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="../terms/index.html">Terms of Use</a></p>
-  <div class="ftr-btm">
-    <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>
-    <span class="mono">OPERATED BY SCEAMDO TECHNOLOGIES LTD &middot; LONDON, UK</span>
+        <p>The autonomous venture engine. From stated intent to a registered, funding-ready, operating company &mdash; in one conversation.</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="https://app.ventureosai.com/">Start a venture</a></li>
+          <li><a href="../index.html#why">Why VentureOS AI</a></li>
+          <li><a href="../index.html#record">What you get</a></li>
+          <li><a href="../index.html#pricing">Pricing</a></li>
+          <li><a href="../index.html#features">What it delivers</a></li>
+          <li><a href="../index.html#audiences">Audiences</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="../about/index.html">About</a></li>
+          <li><a href="../tools/index.html">Free tools</a></li>
+          <li><a href="../index.html#join">Contact</a></li>
+          <li><a href="../pilot/index.html">Institutional pilots</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="../privacy/index.html">Privacy Policy</a></li>
+          <li><a href="../terms/index.html">Terms of Use</a></li>
+          <li><a href="../ambassadors/index.html">Ambassador Terms</a></li>
+          <li><a href="../compare/index.html">How we compare</a></li>
+          <li><a href="../cookies/index.html">Cookie Policy</a></li>
+          <li><a href="../accessibility/index.html">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405 Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+      VentureOS AI prepares company filings for you to submit; it is not a registered company-formation agent in any jurisdiction and does not provide legal, tax or financial advice. Data submitted through this site is processed under UK GDPR.
+    </div>
+    <div class="ftr-btm">
+      <span>&copy; <span id="yr">2026</span> VentureOS AI. All rights reserved.</span>
+      <span class="mono">OPERATED BY SCEAMDO TECHNOLOGIES LTD &middot; LONDON, UK</span>
+    </div>
   </div>
-</div></footer>
+</footer>
 
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();

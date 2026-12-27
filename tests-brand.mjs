@@ -975,5 +975,65 @@ await b.close(); srv.close();
      'the box must keep its remaining statement rather than be emptied');
 }
 
+/* ── One footer, on every page ──────────────────────────────────────
+   The footer is copied into each page rather than shared, so every time
+   a page was added it went into the homepage footer and nowhere else.
+   By 27 December 2026 nine pages were missing Start a venture,
+   Institutional pilots, Ambassador Terms and How we compare, and the
+   suite passed throughout because nothing compared them.
+
+   This compares every page's footer against the homepage's, link for
+   link, and resolves every path from the page it sits on — a footer
+   copied down a level with the paths unchanged is the obvious way to
+   "fix" this and leaves every link broken. */
+{
+  const pagesOf = (dir) => fs.readdirSync(path.join(ROOT, dir || '.'), { withFileTypes: true })
+    .flatMap(e => {
+      if (e.isDirectory()) {
+        if (e.name.startsWith('.') || e.name === 'node_modules') return [];
+        const inner = path.join(e.name, 'index.html');
+        return fs.existsSync(path.join(ROOT, inner)) ? [inner] : [];
+      }
+      return e.name.endsWith('.html') ? [e.name] : [];
+    });
+  const pages = pagesOf('').sort();
+  const footerOf = (f) => (fs.readFileSync(path.join(ROOT, f), 'utf8')
+    .match(/<footer[\s\S]*?<\/footer>/) || [null])[0];
+  const labels = (foot) => (foot.match(/<a [^>]*>([^<]+)<\/a>/g) || [])
+    .map(a => a.replace(/<[^>]*>/g, '').trim());
+
+  const home = footerOf('index.html');
+  ok('the homepage has a footer', !!home);
+  const want = labels(home);
+  ok('it carries the full link set', want.length === 16, String(want.length));
+
+  ok('the sweep found every page', pages.length >= 10, pages.join(', '));
+  for (const f of pages) {
+    const foot = footerOf(f);
+    ok(`${f} has a footer`, !!foot);
+    if (!foot) continue;
+    const got = labels(foot);
+    const missing = want.filter(l => !got.includes(l));
+    ok(`${f} carries the same footer links as the homepage`,
+       missing.length === 0 && got.length === want.length,
+       missing.length ? 'missing: ' + missing.join(', ') : got.length + ' vs ' + want.length);
+
+    /* Every path resolved from where the page actually sits. */
+    const broken = [];
+    for (const h of (foot.match(/href="([^"]*)"/g) || []).map(x => x.slice(6, -1))) {
+      if (/^(https?:|mailto:|tel:)/.test(h)) continue;
+      const target = h.split('#')[0];
+      if (!target) continue;
+      if (!fs.existsSync(path.join(ROOT, path.dirname(f), target))) broken.push(h);
+    }
+    ok(`${f} footer links all resolve`, broken.length === 0, broken.join(', '));
+
+    /* The company and regulatory lines are the point of a footer. */
+    ok(`${f} footer names the company and its number`,
+       /Sceamdo Technologies Ltd/.test(foot) && /07955856/.test(foot));
+    ok(`${f} footer carries the ICO registration`, /ZC297465/.test(foot));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
