@@ -1035,5 +1035,57 @@ await b.close(); srv.close();
   }
 }
 
+/* ── The compare page sells the whole engine ────────────────────────────
+   The WHAT YOU GET cell named about 15 of the 60 artefacts the engine
+   defines, and left seven engines out entirely — the whole investor set
+   among them, which is the strongest card against the AI planners. The
+   capability table had no row for investor materials at all, so the one
+   contest VentureOS AI wins outright had nowhere to be won. Fixed 27
+   December 2026. These names are the owner's wording and the engine's
+   artefact list; the engine is the source of truth for both. */
+{
+  const cmp = fs.readFileSync(new URL('./compare/index.html', import.meta.url), 'utf8');
+
+  /* Scoped to the WHAT YOU GET cell, not the page. The investor artefacts
+     are named in the capability row too, so a page-wide includes() passed
+     even with the cell emptied — the negative control caught it. */
+  const cell = (cmp.match(
+    /<tr><th scope="row">VentureOS&nbsp;AI<\/th>[\s\S]*?<td>Any country<\/td><td>([\s\S]*?)<\/td><\/tr>/
+  ) || [, ''])[1];
+  ok('the VentureOS AI row has a WHAT YOU GET cell', cell.length > 800);
+
+  for (const claim of [
+    'sixteen-slide pitch deck', 'investor one-pager', 'two-page visual brochure',
+    'branded visuals pack', 'outreach email templates',
+    'call script with an objection handler',
+    'targeting map of thirty to a hundred named funds',
+    'investor readiness scorecard', 'funding strategy map', 'maturity heatmap',
+    'pitch readiness checklist', 'downloadable bundle', 'invoice template',
+    'Prior-art and trade mark', 'listing copy', 'commercial partner maps'
+  ]) ok(`the cell names the ${claim}`, cell.includes(claim));
+
+  ok('the capability table has an investor-materials row',
+     cmp.includes('<th scope="row">Investor materials</th>'));
+
+  /* The AI planners ship a deck too — LivePlan added a Pitch Presentation
+     and PrometAI a deck export during 2026. Claiming they have none would
+     be the same error as underselling our own set, pointing the other way. */
+  ok('the AI-planner column is not credited with no deck',
+     !/Investor materials[\s\S]{0,400}?<td>None\.<\/td>\s*<td>None\.<\/td>/.test(cmp));
+  ok('LivePlan is credited with its pitch presentation', cmp.includes('a pitch presentation exported to PDF or PowerPoint'));
+  ok('PrometAI is credited with its deck export', cmp.includes('a pitch deck export'));
+
+  /* The owner's agreed wording, which the homepage uses. */
+  const ours = [...cmp.matchAll(/three-statement ([a-z]+)/g)].map(m => m[1]);
+  ok('every mention of our model says "financial model"',
+     ours.filter(w => w !== 'financial').length === 1,
+     'the one exception is LivePlan\'s own "three-statement forecast"');
+  for (const f of ['index.html', 'pilot/index.html', 'compare/index.html']) {
+    const t = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+    ok(`${f} never shortens it to "three-statement model"`, !t.includes('three-statement model'));
+  }
+}
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
