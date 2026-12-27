@@ -53,6 +53,41 @@ ok('the caution block is amber', r.limits==='rgb(180, 83, 9)', r.limits);
 ok('the commercial band is tinted', /linear-gradient/.test(r.band), r.band.slice(0,40));
 ok('the recommended tier is emerald-bordered', r.best==='rgb(4, 120, 87)', r.best);
 
+// Every button on every page, as rendered.
+//
+// The pilot page's submit button shipped with dark green text on the dark
+// green button and the label could not be read. The CSS was right in
+// isolation: `.doc a{color:var(--emerald)}` simply outranks `.btn-go` on
+// specificity. No string check on the stylesheet would have caught it,
+// because nothing in the stylesheet was wrong — only the cascade was. So
+// this measures what the browser actually paints.
+{
+  const lum = (h) => {
+    const v = [1,3,5].map(i => { const c = parseInt(h.slice(i,i+2),16)/255;
+      return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); });
+    return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2];
+  };
+  const hex = (rgb) => '#' + (rgb.match(/\d+/g)||['0','0','0']).slice(0,3)
+    .map(n => (+n).toString(16).padStart(2,'0')).join('');
+  for (const page of ['/index.html','/pilot/index.html','/compare/index.html',
+                      '/ambassadors/index.html','/about/index.html','/tools/index.html']) {
+    await pg.goto('http://localhost:8099'+page, {waitUntil:'load'});
+    const buttons = await pg.evaluate(() =>
+      [...document.querySelectorAll('a.btn, button.btn')]
+        .filter(n => n.offsetParent !== null)
+        .map(n => { const s = getComputedStyle(n);
+          return { text: (n.textContent||'').trim().slice(0,40),
+                   fg: s.color, bg: s.backgroundColor }; }));
+    for (const btn of buttons) {
+      if (/rgba\(0, 0, 0, 0\)/.test(btn.bg)) continue;   // transparent: sits on the page colour
+      const L1 = lum(hex(btn.fg)), L2 = lum(hex(btn.bg));
+      const ratio = (Math.max(L1,L2)+0.05) / (Math.min(L1,L2)+0.05);
+      ok(`${page} \u2014 "${btn.text}" is readable`, ratio >= 4.5,
+         `${hex(btn.fg)} on ${hex(btn.bg)} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+}
+
 // A legal table
 await pg.goto('http://localhost:8099/privacy/index.html',{waitUntil:'load'});
 const t = await pg.evaluate(()=>{
@@ -832,18 +867,47 @@ await b.close(); srv.close();
   ok('it tells a decided buyer to scope a deployment instead',
      /scope a deployment<\/a> instead/i.test(pilot));
 
-  ok('every pilot call to action goes to the pilot page, not the form',
-     !/href="#join"[^>]*>\s*Request an institutional pilot/i.test(home)
-     && /href="pilot\/index\.html"/.test(home));
-  ok('the form carries which of the two it is', /name="enquiry" id="enqfield"/.test(home));
-  ok('the form re-titles itself for a pilot',
-     /Ninety-day institutional pilot/.test(home) && /OFFERINGS/.test(home));
-  ok('a pilot request drops any package picked earlier',
-     /if \(kind === 'pilot'\) \{ show\(''\)/.test(home),
-     'a pilot enquiry must not arrive named after a package nobody chose');
-  ok('the reply differs by offering',
+  /* Separate means separate. The first attempt re-titled one shared form
+     from a query string, so both offers still arrived at
+     ventureosai.com/#join and the owner rightly rejected it. The pilot now
+     has its own page, its own form, its own Netlify form name and its own
+     fields; the homepage form is the deployment form and nothing else. */
+  ok('the pilot page carries a form of its own',
+     /<form[^>]+name="pilot"/.test(pilot) && /data-netlify="true"/.test(pilot));
+  ok('that form submits under its own name',
+     /name="form-name" value="pilot"/.test(pilot));
+  ok('it asks the things a pilot needs and the deployment form does not',
+     /name="founders_estimate"/.test(pilot) && /name="outcome_owner"/.test(pilot)
+     && /name="country"/.test(pilot));
+  ok('the pilot no longer sends anyone to the shared form to enquire',
+     !/ask=pilot/.test(pilot) && !/ask=pilot/.test(home),
+     'both offers used to land on the same section');
+  ok('the homepage form is the deployment form and only that',
+     /name="form-name" value="waitlist"/.test(home)
+     && /name="enquiry" value="deployment"/.test(home));
+  ok('the shared form no longer re-dresses itself',
+     !/OFFERINGS/.test(home) && !/setOffering/.test(home),
+     'one form wearing two hats is what was rejected');
+  ok('the pilot page still points a decided buyer at the deployment form',
+     /scope a deployment<\/a> instead/.test(pilot));
+  ok('every pilot call to action goes to the pilot page',
+     /href="pilot\/index\.html"/.test(home)
+     && !/href="#join"[^>]*>\s*Request an institutional pilot/i.test(home));
+
+  /* The label on that button was invisible on the live page: `.doc a` sets
+     the link colour at a higher specificity than `.btn-go`, so dark green
+     text rendered on the dark green button. */
+  ok('a button inside the document body keeps a readable label',
+     /\.doc a\.btn-go[^{]*\{color:#fff\}/.test(pilot),
+     '.doc a outranks .btn-go and made the label invisible');
+  ok('the pilot page has the form styles its template lacks',
+     /\.field label\{/.test(pilot) && /input\[type=text\]/.test(pilot));
+
+  ok('the reply and the notification tell the three apart',
      fs.readFileSync(path.join(ROOT, 'netlify/functions/submission-created.js'), 'utf8')
-       .includes('PILOT_LINE_HTML'));
+       .includes('PILOT_LINE_HTML')
+     && /PILOT REQUEST/.test(fs.readFileSync(path.join(ROOT, 'netlify/functions/confirm.js'), 'utf8'))
+     && /DEPLOYMENT ENQUIRY/.test(fs.readFileSync(path.join(ROOT, 'netlify/functions/confirm.js'), 'utf8')));
 
   /* Removed 27 December 2026: volunteering the absence of a certification
      in a footer on every page gave an evaluator a reason to stop reading.

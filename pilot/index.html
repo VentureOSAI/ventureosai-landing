@@ -411,6 +411,36 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 }
 .cta-row{margin:22px 0}
 .note{font-size:.88rem;color:var(--slate)}
+
+/* A button inside the document body is still a button. `.doc a` sets the
+   link colour at specificity (0,0,1,1) and beats `.btn-go` at (0,0,1,0),
+   which rendered dark green text on the dark green button — the label was
+   invisible on the live page. Scoped overrides rather than !important. */
+.doc a.btn-go,.doc a.btn-primary,.doc a.btn-glow{color:#fff}
+.doc a.btn-ghost{color:var(--ink)}
+
+/* This page carries its own enquiry form, so it needs the form styles the
+   document template does not have. */
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--slate);margin-bottom:7px}
+.field .opt{text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--slate-2)}
+.field .hint{font-family:var(--f-body);font-size:.81rem;color:var(--slate-2);letter-spacing:0;
+  text-transform:none;margin-top:5px;display:block}
+input[type=text],input[type=email],select,textarea{width:100%;font-family:var(--f-body);
+  font-size:.96rem;padding:12px 13px;color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--r);background:var(--canvas)}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--cyan-b)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.consent{display:grid;grid-template-columns:20px 1fr;gap:11px;align-items:start;margin:18px 0 6px;
+  font-size:.88rem;color:var(--slate)}
+.consent input{margin-top:3px;width:17px;height:17px;accent-color:var(--emerald)}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.formmsg{margin-top:14px;padding:13px 15px;border-radius:var(--r);font-size:.89rem;display:none}
+.formmsg.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;display:block}
+.formmsg.ok{background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.4);color:#065F46;display:block}
+.pilotform{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:#fff;margin-top:18px}
 </style>
 <link rel="stylesheet" href="/brand.css">
 </head>
@@ -523,9 +553,47 @@ year. Ventures already running stay hosted throughout.</p>
 <h2 id="s5">5. Asking for one</h2>
 <p>Tell us the country, roughly how many founders you would put on it, and who inside your organisation
 owns the outcome. We reply with a schedule priced to your numbers.</p>
-<p class="cta-row"><a class="btn btn-go" href="../index.html?ask=pilot#join">Request an institutional pilot</a></p>
+<form class="pilotform" id="pilotform" name="pilot" method="POST"
+      data-netlify="true" netlify-honeypot="bot-field" novalidate>
+  <input type="hidden" name="form-name" value="pilot" />
+  <input type="hidden" name="enquiry" value="pilot" />
+  <p class="hp"><label>Leave this empty <input name="bot-field" /></label></p>
+
+  <div class="row2">
+    <div class="field"><label for="pf">First name</label>
+      <input id="pf" name="first_name" type="text" autocomplete="given-name" required /></div>
+    <div class="field"><label for="pl">Last name</label>
+      <input id="pl" name="last_name" type="text" autocomplete="family-name" required /></div>
+  </div>
+  <div class="field"><label for="pe">Work email</label>
+    <input id="pe" name="email" type="email" autocomplete="email" required /></div>
+  <div class="field"><label for="po">Organisation</label>
+    <input id="po" name="organisation" type="text" autocomplete="organization" required /></div>
+  <div class="row2">
+    <div class="field"><label for="pc">Country for the pilot</label>
+      <input id="pc" name="country" type="text" required />
+      <span class="hint">One country. Track&nbsp;A runs there from day one.</span></div>
+    <div class="field"><label for="pn">Founders you would put on it</label>
+      <input id="pn" name="founders_estimate" type="text" required />
+      <span class="hint">A rough number is fine.</span></div>
+  </div>
+  <div class="field"><label for="pw">Who inside your organisation owns the outcome</label>
+    <input id="pw" name="outcome_owner" type="text" required />
+    <span class="hint">A role is enough &mdash; the person the day-90 measures report to.</span></div>
+  <div class="field"><label for="pm">Anything else <span class="opt">(optional)</span></label>
+    <textarea id="pm" name="description" rows="3"></textarea></div>
+
+  <label class="consent"><input type="checkbox" name="consent" value="yes" required />
+    <span>I agree to be contacted about this pilot request, and have read the
+    <a href="../privacy/index.html">Privacy Policy</a>.</span></label>
+
+  <button class="btn btn-go" type="submit">Request an institutional pilot</button>
+  <p class="formmsg" id="pilotmsg" role="status"></p>
+</form>
+
 <p class="note">A pilot is not the same as a deployment. If you already know what you want built and need
-it scoped and priced, <a href="../index.html#join">scope a deployment</a> instead.</p>
+it scoped and priced, <a href="../index.html#join">scope a deployment</a> instead &mdash; that is a
+different form and a different conversation.</p>
       </article>
     </div>
   </div>

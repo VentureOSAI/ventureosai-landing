@@ -90,7 +90,8 @@ disclosure anyone needs, and there is no payment to declare.</p>
 
 const LABELS = {
   first_name: 'First name', last_name: 'Last name', email: 'Email',
-  role: 'Role', ambassador_code: 'Ambassador code', country: 'Country', dial_code: 'Dial code', phone: 'Phone',
+  role: 'Role', ambassador_code: 'Ambassador code',
+  founders_estimate: 'Founders on the pilot', outcome_owner: 'Owns the outcome', enquiry: 'Enquiry type', country: 'Country', dial_code: 'Dial code', phone: 'Phone',
   organisation: 'Organisation', deployment_scale: 'Deployment scale',
   sector: 'Sector', timeline: 'Timeline', referral_code: 'Referral code',
   submitted_at: 'Submitted at', source: 'Source'
@@ -182,11 +183,20 @@ export const handler = async (event) => {
         .map((k) => `<tr><td style="padding:6px 12px;border:1px solid #DCE3EB;font-family:monospace;font-size:12px;color:#5A6B80;">${LABELS[k]}</td><td style="padding:6px 12px;border:1px solid #DCE3EB;font-size:14px;color:#0A1020;">${esc(confirmed[k])}</td></tr>`)
         .join('');
 
-      /* Founders subscribe in the app; every form submission is now an
-         institutional or ambassador enquiry, so there is no second branch. */
+      /* Founders subscribe in the app, so every submission is one of three
+         things. The pilot has its own form on /pilot/ and arrives either
+         under that form name or carrying the field; a deployment is the
+         form on the homepage. The subject says which, because the reply
+         each one needs is different. */
+      const isPilot = !isAmbassador &&
+        (String(confirmed.enquiry || '').toLowerCase() === 'pilot' ||
+         String(confirmed['form-name'] || '').toLowerCase() === 'pilot');
+      const who = `${confirmed.organisation || ''} — ${confirmed.first_name || ''} ${confirmed.last_name || ''}`;
       const subject = (isAmbassador
-        ? `AMBASSADOR ${confirmed.ambassador_code} — ${confirmed.organisation || ''} — ${confirmed.first_name || ''} ${confirmed.last_name || ''}`
-        : `PILOT ENQUIRY — ${confirmed.organisation || ''} — ${confirmed.first_name || ''} ${confirmed.last_name || ''}`
+        ? `AMBASSADOR ${confirmed.ambassador_code} — ${who}`
+        : isPilot
+          ? `PILOT REQUEST — ${confirmed.country || ''} — ${who}`
+          : `DEPLOYMENT ENQUIRY — ${confirmed.package || 'unspecified'} — ${who}`
       ).replace(/ — +—/g, ' —').trim();
 
       const res = await fetch('https://api.resend.com/emails', {

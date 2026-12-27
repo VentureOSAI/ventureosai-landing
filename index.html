@@ -889,11 +889,11 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow" id="joinEyebrow">Institutional deployment</p>
-        <h2 id="joinTitle">Scope a deployment</h2>
+        <p class="eyebrow">Institutional deployment</p>
+        <h2>Scope a deployment</h2>
         <p class="pkgnote" id="pkgnote" hidden></p>
       </div>
-      <p class="lede" id="joinLede">Founders do not need this form &mdash; <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who know what they want built and need it scoped, priced and owned by a named person. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.</p>
+      <p class="lede">Founders do not need this form &mdash; <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who know what they want built and need it scoped, priced and owned by a named person. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.</p>
     </div>
 
     <div class="formwrap">
@@ -902,7 +902,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <input type="hidden" name="form-name" value="waitlist" />
         <input type="hidden" name="enquiry_type" value="institutional" />
         <input type="hidden" name="package" id="pkgfield" value="" />
-        <input type="hidden" name="enquiry" id="enqfield" value="deployment" />
+        <input type="hidden" name="enquiry" value="deployment" />
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="field">
@@ -1465,56 +1465,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     else { note.hidden = true; }
   };
 
-  /* Two different offerings arrive at this one form, and they are not the
-     same ask. A deployment is scoped and priced for something the buyer has
-     already decided on; a ninety-day pilot is how a buyer decides. Sending
-     both to a page headed "Scope a deployment" told a ministry asking for a
-     pilot that it had come to the wrong place. */
-  const enq   = document.getElementById('enqfield');
-  const title = document.getElementById('joinTitle');
-  const brow  = document.getElementById('joinEyebrow');
-  const lede  = document.getElementById('joinLede');
-
-  const OFFERINGS = {
-    deployment: {
-      eyebrow: 'Institutional deployment',
-      title: 'Scope a deployment',
-      lede: 'Founders do not need this form \u2014 <a href="https://app.ventureosai.com/">start a venture</a> and you are running in minutes. This route is for ministries, banks, mobile operators, DFIs, universities, accelerators and corporates who know what they want built and need it scoped, priced and owned by a named person. You can also write to us directly at <a href="mailto:hello@ventureosai.com">hello@ventureosai.com</a>.'
-    },
-    pilot: {
-      eyebrow: 'Ninety-day institutional pilot',
-      title: 'Request an institutional pilot',
-      lede: 'Ninety days, two tracks, live on day one, and the whole pilot fee credited against year one if you continue. Tell us the country, roughly how many founders you would put on it, and who inside your organisation owns the outcome \u2014 we reply with a schedule priced to your numbers. What the pilot covers is set out on the <a href="pilot/index.html">pilot page</a>.'
-    }
-  };
-
-  const setOffering = (kind) => {
-    const o = OFFERINGS[kind] || OFFERINGS.deployment;
-    if (enq)   enq.value = OFFERINGS[kind] ? kind : 'deployment';
-    /* A package belongs to a deployment. Someone who looked at white-label
-       and then asked for a pilot has not asked for a white-label pilot, and
-       an enquiry that says they did sends the reply off in the wrong
-       direction. Switching to the pilot clears it. */
-    if (kind === 'pilot') { show(''); try { sessionStorage.removeItem('voai_pkg'); } catch (e) {} }
-    if (brow)  brow.textContent = o.eyebrow;
-    if (title) title.textContent = o.title;
-    if (lede)  lede.innerHTML = o.lede;
-    try { sessionStorage.setItem('voai_enq', enq ? enq.value : 'deployment'); } catch (e) {}
-  };
-
-  /* Arriving from the pilot page, which links here with ?ask=pilot. */
-  const asked = new URLSearchParams(location.search).get('ask');
-  if (asked && OFFERINGS[asked]) setOffering(asked);
-  else { try { setOffering(sessionStorage.getItem('voai_enq') || 'deployment'); } catch (e) {} }
-
-  for (const a of document.querySelectorAll('a[data-enquiry]')) {
-    a.addEventListener('click', () => setOffering(a.getAttribute('data-enquiry')));
-  }
-
   for (const a of document.querySelectorAll('a[data-package]')) {
     a.addEventListener('click', () => {
       const pkg = a.getAttribute('data-package');
-      setOffering('deployment');
       show(pkg);
       /* No history.replaceState here: the anchor's own href sets the hash and
          scrolls the form into view, and setting the hash first would make the

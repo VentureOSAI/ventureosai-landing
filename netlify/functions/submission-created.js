@@ -123,7 +123,11 @@ export const handler = async (event) => {
 
     const store = openStore();
     const isAmbassador = String(data.role || '').toLowerCase() === 'ambassador';
-    const isPilot = !isAmbassador && String(data.enquiry || '').toLowerCase() === 'pilot';
+    /* The pilot has a form of its own on /pilot/, so it arrives under its
+       own form name as well as carrying the field. Either identifies it. */
+    const isPilot = !isAmbassador &&
+      (String(data.enquiry || '').toLowerCase() === 'pilot' ||
+       String(data['form-name'] || '').toLowerCase() === 'pilot');
 
     await store.setJSON(`pending/${id}`, {
       ...data,
