@@ -903,6 +903,40 @@ await b.close(); srv.close();
   ok('the pilot page has the form styles its template lacks',
      /\.field label\{/.test(pilot) && /input\[type=text\]/.test(pilot));
 
+  /* The pilot form launched without a country list or a phone number: it
+     asked for the country as free text and never asked how to reach
+     anyone. A pilot is a conversation, so the number is required here
+     even though it is optional on the deployment form. */
+  ok('the pilot asks for the country from the same worldwide list',
+     /<select id="pc" name="country" required><\/select>/.test(pilot)
+     && /const COUNTRIES = \[/.test(pilot));
+  ok('that list is the full one, not a shortened copy',
+     (pilot.match(/\["[^"]+","\+\d+","[A-Z]{2}"\]/g) || []).length > 240,
+     String((pilot.match(/\["[^"]+","\+\d+","[A-Z]{2}"\]/g) || []).length) + ' countries');
+  ok('the same list the deployment form uses',
+     (pilot.match(/\["[^"]+","\+\d+","[A-Z]{2}"\]/g) || []).length
+       === (home.match(/\["[^"]+","\+\d+","[A-Z]{2}"\]/g) || []).length,
+     'the two lists must not drift apart');
+  ok('it takes a full international number',
+     /name="dial_code"/.test(pilot) && /name="phone"/.test(pilot) && /type="tel"/.test(pilot));
+  ok('and requires it, unlike the deployment form',
+     /id="pp"[^>]*required/.test(pilot));
+  ok('choosing a country sets the dialling code',
+     /o\.dataset\.dial/.test(pilot));
+  ok('the dialling pair is laid out, not stacked raw',
+     /\.telrow\{/.test(pilot));
+
+  /* Verification: the pilot form goes through the same double opt-in as
+     every other submission. There is no SMS or one-time-code step
+     anywhere on this site, and nothing here should imply there is. */
+  const sub = fs.readFileSync(path.join(ROOT, 'netlify/functions/submission-created.js'), 'utf8');
+  ok('a pilot submission is verified by the same signed email link',
+     /CONFIRM_SECRET/.test(sub) && /createHmac/.test(sub)
+     && !/role/.test(sub.match(/const email = [\s\S]{0,400}/)[0]),
+     'the handler must not require a field the pilot form does not have');
+  ok('no page claims a verification step that does not exist',
+     !/(verification code|one-time code|SMS code|OTP)/i.test(pilot));
+
   ok('the reply and the notification tell the three apart',
      fs.readFileSync(path.join(ROOT, 'netlify/functions/submission-created.js'), 'utf8')
        .includes('PILOT_LINE_HTML')
