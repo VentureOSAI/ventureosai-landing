@@ -44,8 +44,8 @@ const r = await pg.evaluate(()=>{
   };
 });
 ok('the running-across divider is a gradient, not a black bar', /linear-gradient/.test(r.recordSub), r.recordSub.slice(0,40));
-ok('the price note states the yearly figure', /£340 a year/.test(r.pervNote), r.pervNote.slice(0,60));
-ok('and the monthly equivalent of it', /£28\.33 a month/.test(r.pervNote), r.pervNote.slice(0,80));
+ok('the price note states the yearly figure', /£370 a year/.test(r.pervNote), r.pervNote.slice(0,60));
+ok('and the monthly equivalent of it', /£30\.83 a month/.test(r.pervNote), r.pervNote.slice(0,80));
 ok('no four-venture arithmetic survives anywhere', !/247\.50|four ventures/i.test(r.pervNote));
 ok('tier labels are cyan', r.tier==='rgb(14, 116, 144)', r.tier);
 ok('chain arrows carry the brand', r.chain==='rgb(6, 182, 212)', r.chain);
@@ -103,7 +103,7 @@ await b.close(); srv.close();
   const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   const LADDER = {
     'Free tools': '£0',
-    'Core': '£340',
+    'Core': '£370',
     'Community Venture Hub': '£7,100',
     'Incubator Coaching Pack': '£9,600',
     'Accelerator Suite': '£16,000',
@@ -143,7 +143,7 @@ await b.close(); srv.close();
 
   /* Bought directly from the page, each on its own checkout link. */
   const SELF_SERVE = {
-    'Core': '7sY9AS1wL0Wfcsy5PN8IU04',
+    'Core': '28E00i4IX20j78efqn8IU0e',
     'Community Venture Hub': '9B64gycbpfR93W2fqn8IU05',
     'Incubator Coaching Pack': '8x214m1wL20j2RY7XV8IU06',
     'Accelerator Suite': '6oUdR83ETgVd0JQ0vt8IU07',
@@ -710,6 +710,41 @@ await b.close(); srv.close();
   ok('the accessibility response time is untouched',
     /acknowledge within 2 working days and respond substantively within 10/.test(
       readf('accessibility/index.html')));
+}
+
+/* ── Allowances, and the rate a buyer works out by dividing ─────────
+   Until 26 December 2026 the packages charged £766 to £1,183 a venture
+   against £340 for a single founder, so buying in bulk cost two to
+   three times more per venture than buying alone. The allowances were
+   raised and Core lifted to £370 to end that. These check the page a
+   buyer actually reads, not the plan file behind it. */
+{
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const SOLO = 370;
+  const LADDER = [
+    ['Community Venture Hub',      7100,  20, 'member ventures'],
+    ['Incubator Coaching Pack',    9600,  27, 'founders'],
+    ['Accelerator Suite',         16000,  46, 'startups'],
+    ['Campus Startup Portal',     22400,  64, 'student ventures'],
+    ['NGO Empower Pack',          25600,  74, 'enterprises'],
+    ['Portfolio Intelligence',    30400,  88, 'portfolio companies'],
+    ['Corporate Venture Builder', 38300, 110, 'ventures'],
+    ['Customer Origination Pack', 46200, 133, 'business customers']
+  ];
+  for (const [name, price, allow, noun] of LADDER) {
+    ok(`${name} states its ${allow}-${noun.split(' ')[0]} allowance`,
+       html.includes(`${allow} ${noun} a year`), `${allow} ${noun} a year`);
+    const per = price / allow;
+    ok(`${name} works out below the solo price (£${per.toFixed(2)})`,
+       per <= SOLO, `£${per.toFixed(2)} a venture against £${SOLO} solo`);
+  }
+  ok('the sovereign card states its raised floor',
+     /From 206 ventures a year/.test(html), 'the 80-venture floor is not credible for a country');
+  ok('the sovereign rate is inside the band like every other package',
+     Math.round((71100 / 206) * 100) / 100 === 345.15 && 71100 / 206 <= SOLO,
+     'a rate below £345.15 would undercut the whole ladder');
+  ok('no card still carries an old allowance',
+     !/(6 member ventures|10 founders|20 startups|25 student ventures|30 enterprises|35 portfolio companies|50 ventures a year|60 business customers|80 ventures a year)/.test(html));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
