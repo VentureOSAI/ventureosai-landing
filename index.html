@@ -975,7 +975,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
           <input type="checkbox" id="consent" name="consent" value="yes" required />
           <span>I agree that VentureOS AI may contact me about this enquiry, and I have read the <a href="privacy/index.html">Privacy Policy</a> and <a href="terms/index.html">Terms of Use</a>.</span>
         </label>
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px" id="submitbtn">Request a pilot conversation</button>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px" id="submitbtn">Scope a deployment</button>
         <div class="formmsg" id="formmsg" role="status" aria-live="polite"></div>
       </form>
 
@@ -1449,7 +1449,7 @@ form.addEventListener('submit', function(e){
   }).catch(function(){
     say('err','That did not send. Check your connection and try again, or email hello@ventureosai.com and we will pick it up directly.');
   }).then(function(){
-    btn.disabled = false; btn.textContent = 'Request a pilot conversation';
+    btn.disabled = false; btn.textContent = 'Scope a deployment';
   });
 });
 </script>

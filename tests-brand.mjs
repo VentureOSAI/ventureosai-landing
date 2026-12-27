@@ -1337,5 +1337,38 @@ await b.close(); srv.close();
 }
 
 
+/* ── The two forms say what they are ────────────────────────────────────
+   The deployment form on the homepage still carried "Request a pilot
+   conversation" on its submit button, left from when the pilot and the
+   deployment were one form. An institution scoping a deployment was
+   being asked to request a pilot. Corrected 27 December 2026.
+
+   Checked in both places a label lives: the markup, and the JavaScript
+   that restores it after a failed submit — the first fix missed the
+   second, so one failed send would have put the wrong word back. */
+{
+  const home = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const pilotPage = fs.readFileSync(new URL('./pilot/index.html', import.meta.url), 'utf8');
+
+  const labelOf = (src) => (src.match(/<button[^>]*type="submit"[^>]*>([\s\S]*?)<\/button>/) || [, ''])[1]
+    .replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+  ok('the homepage form submits as a deployment', labelOf(home) === 'Scope a deployment');
+  ok('the pilot form submits as a pilot', labelOf(pilotPage) === 'Request an institutional pilot');
+  ok('the two submit labels are not the same', labelOf(home) !== labelOf(pilotPage));
+
+  ok('the homepage never offers a pilot conversation', !home.includes('pilot conversation'));
+  ok('its label matches the heading the CTAs use', home.includes('>Scope a deployment<'));
+
+  /* Every restored label must match the button it restores. */
+  for (const [name, src] of [['index.html', home], ['pilot/index.html', pilotPage]]) {
+    const restores = [...src.matchAll(/btn\.textContent = '([^']+)'/g)]
+      .map((m) => m[1]).filter((t) => !/…|\.\.\./.test(t));
+    for (const r of restores)
+      ok(`${name}: the JS restores "${r}", which is the button's own label`, r === labelOf(src));
+  }
+}
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
