@@ -4,6 +4,9 @@
  * notifies you, and redirects the person to /confirmed/.
  */
 import { getStore } from '@netlify/blobs';
+import { shape, draft, subjectFor } from './_pilotreply.js';
+import { keyFor as draftKey, tokenFor } from './pilot-review.js';
+import { shell, paras, fieldTable, button, textShell } from './_email.js';
 import crypto from 'node:crypto';
 
 const SITE_URL    = process.env.SITE_URL    || 'https://ventureosai.com';
@@ -61,8 +64,9 @@ function codeFor(email) {
    for an institutional evaluator. */
 function ambassadorEmail({ first, code, link }) {
   const hi = first ? `Hi ${esc(first)},` : 'Hi,';
-  return `<div style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;max-width:560px;">
-<p style="font-size:15px;color:#0A1020;">${hi}</p>
+  /* Branded like every other email the site sends; this was a bare div. */
+  return shell({ heading: 'Your ambassador code', preheader: `Code ${code}`,
+    bodyHtml: `<p style="font-size:15px;color:#0A1020;">${hi}</p>
 <p style="font-size:15px;color:#0A1020;">Here is your ambassador code. It works now &mdash; there is nothing to wait for.</p>
 <p style="font-family:monospace;font-size:24px;letter-spacing:2px;color:#0A1020;background:#F1F5F9;
    border:1px solid #DCE3EB;border-radius:8px;padding:14px 18px;text-align:center;margin:18px 0;">${esc(code)}</p>
@@ -85,7 +89,7 @@ how long it lasts and how to end it are set out in the
 disclosure anyone needs, and there is no payment to declare.</p>
 <p style="font-size:15px;color:#0A1020;">&mdash; Mohammad Bukkar<br>
 <span style="color:#5A6B80;">Founder, VentureOS AI</span></p>
-</div>`;
+</div>` });
 }
 
 const LABELS = {
@@ -178,10 +182,9 @@ export const handler = async (event) => {
 
     // Notify you. Only confirmed, real people reach your inbox.
     if (RESEND_API_KEY) {
-      const rows = Object.keys(LABELS)
+      const pairs = Object.keys(LABELS)
         .filter((k) => confirmed[k])
-        .map((k) => `<tr><td style="padding:6px 12px;border:1px solid #DCE3EB;font-family:monospace;font-size:12px;color:#5A6B80;">${LABELS[k]}</td><td style="padding:6px 12px;border:1px solid #DCE3EB;font-size:14px;color:#0A1020;">${esc(confirmed[k])}</td></tr>`)
-        .join('');
+        .map((k) => [LABELS[k], confirmed[k]]);
 
       /* Founders subscribe in the app, so every submission is one of three
          things. The pilot has its own form on /pilot/ and arrives either
@@ -199,6 +202,52 @@ export const handler = async (event) => {
           : `DEPLOYMENT ENQUIRY — ${confirmed.package || 'unspecified'} — ${who}`
       ).replace(/ — +—/g, ' —').trim();
 
+      /* A pilot request is worth a drafted reply, not a form dump. The
+         arithmetic is deterministic and the draft is stored; nothing goes
+         to the enquirer until he opens the link and presses send. If any
+         of this throws, the notification still goes out — a drafting
+         fault must never cost him the lead. */
+      let reviewHtml = '';
+      if (isPilot) {
+        try {
+          const sh = shape(confirmed.founders_estimate);
+          /* Derived, not random: confirming the same enquiry twice must
+             reuse its draft rather than orphan one, and this file is held
+             free of randomness so ambassador codes cannot be minted by
+             resubmitting. */
+          const id = crypto.createHmac('sha256', CONFIRM_SECRET || 'unset')
+            .update(`pilotdraft:${confirmed.email}:${confirmed.submitted_at || ''}`)
+            .digest('base64url').slice(0, 16);
+          await store.setJSON(draftKey(id), {
+            id, created_at: new Date().toISOString(),
+            email: confirmed.email,
+            organisation: confirmed.organisation || '',
+            country: confirmed.country || '',
+            founders: confirmed.founders_estimate || '',
+            subject: subjectFor(confirmed, sh),
+            body: draft(confirmed, sh)
+          });
+          const link = `${SITE_URL}/pilot-review?t=${tokenFor(id)}`;
+          reviewHtml = `<p style="margin:0 0 6px;font-size:15px;line-height:1.65;color:#0A1020;">
+            A reply is drafted and priced to their numbers. Review it, change anything,
+            and send it from there. Nothing reaches them until you do.</p>`
+            + button(link, 'Review the drafted reply')
+            + `<p style="margin:0 0 16px;font-size:12.5px;color:#40536A;">
+               This link works once and expires in 72 hours.</p>`;
+        } catch (e) {
+          console.error('pilot draft failed:', e && e.message);
+          reviewHtml = `<p style="margin:0 0 16px;font-size:15px;color:#92400E;">
+            The reply could not be drafted automatically, so this one needs doing by hand.</p>`;
+        }
+      }
+
+      const lead = isAmbassador
+        ? `Their code <b>${esc(confirmed.ambassador_code)}</b> has been issued and emailed to them.
+           They may reply here with walkthrough times.`
+        : isPilot
+          ? `A ninety-day institutional pilot request, confirmed.`
+          : `A deployment enquiry, confirmed.`;
+
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -210,12 +259,18 @@ export const handler = async (event) => {
           to: [ADMIN_EMAIL],
           reply_to: confirmed.email,
           subject,
-          html: `<div style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
-<p style="font-size:15px;color:#0A1020;">Confirmed signup (double opt-in complete).${isAmbassador
-  ? ` Their code <b>${esc(confirmed.ambassador_code)}</b> has been issued and emailed to them. They may reply here with walkthrough times.`
-  : ''}</p>
-<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rows}</table>
-<p style="font-size:13px;color:#5A6B80;margin-top:16px;">Reply to this email to reach them directly.</p></div>`
+          html: shell({
+            heading: isPilot
+              ? `Pilot request — ${confirmed.country || 'country not given'}`
+              : isAmbassador ? 'New ambassador' : 'New deployment enquiry',
+            preheader: who,
+            bodyHtml:
+              `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#0A1020;">${lead}</p>`
+              + reviewHtml
+              + fieldTable(pairs)
+              + `<p style="margin:14px 0 0;font-size:13px;color:#40536A;">Reply to this email to reach them directly.</p>`
+          }),
+          text: textShell(`${subject}\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join('\n')}`)
         })
       });
       if (!res.ok) console.error('Admin notify failed:', res.status, await res.text());

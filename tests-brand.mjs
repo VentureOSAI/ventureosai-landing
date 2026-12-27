@@ -679,10 +679,13 @@ await b.close(); srv.close();
     /could not confirm/i.test(render('?s=nonsense').title.textContent));
 
   // ── run both opt-in email builders under each role ──
-  const subSrc = readf('netlify/functions/submission-created.js')
-    .replace(/^import .*$/gm, '')
-    .replace(/^export /gm, '');
-  const builders = new Function(`${subSrc}\nreturn { emailHtml, emailText };`)();
+  /* Imported, not eval'd from source. The old version stripped the
+     imports and ran the text through new Function, which worked only
+     while the builders depended on nothing — the moment they used the
+     shared email shell it threw ReferenceError instead of testing
+     anything. Importing exercises the real module with its real
+     dependencies. */
+  const builders = await import('./netlify/functions/submission-created.js');
 
   for (const [kind, isAmb] of [['institutional', false], ['ambassador', true]]) {
     const html = builders.emailHtml('Ama', 'https://x/confirm', isAmb);
@@ -1187,6 +1190,126 @@ await b.close(); srv.close();
     ok(`${f} lets the column shrink`, /\.doc\{[^}]*min-width:0/.test(t));
   }
   ok('every table on the site was checked', tables === 7);
+}
+
+
+/* ── The pilot response agent, and branded email ────────────────────────
+   A confirmed pilot request used to produce a bare field table and
+   "Reply to this email". It now produces a priced draft he reviews and
+   sends. Built 27 December 2026.
+
+   The arithmetic is deterministic so it can be asserted; that is the
+   whole reason there is no model in it. */
+{
+  const P = await import('./netlify/functions/_pilotreply.js');
+  const E = await import('./netlify/functions/_email.js');
+  const R = await import('./netlify/functions/pilot-review.js');
+
+  /* The figures, against the ladder as published. */
+  for (const [founders, pkg, annual, pilot] of [
+    [20, 'Community', '£7,100', '£1,775'],
+    [64, 'Campus', '£22,400', '£5,600'],
+    [206, 'White-label deployment', '£71,100', '£17,775']
+  ]) {
+    const sh = P.shape(founders);
+    ok(`${founders} founders price as ${pkg}`, sh.package === pkg);
+    ok(`${founders} founders cost ${annual} a year`, P.money(sh.annual) === annual);
+    ok(`${founders} founders pilot at ${pilot}`, P.money(sh.pilot) === pilot);
+    ok(`${founders}: the pilot is a quarter of the annual`, sh.pilot === Math.round(sh.annual / 4));
+    ok(`${founders}: the balance is the rest`, sh.balance === sh.annual - sh.pilot);
+  }
+
+  /* A cohort is placed in a package that can hold it, never a smaller one. */
+  for (const n of [1, 5, 19, 21, 47, 130, 205]) {
+    const sh = P.shape(n);
+    ok(`${n} founders get a package with room for them`, sh.ventures >= n);
+  }
+
+  /* Every per-venture rate stays inside the published band. */
+  for (const p of P.LADDER) {
+    /* Rounded, because the published rate is: £71,100 over 206 is
+       £345.1456, which the site and the ladder both state as £345.15. */
+    const per = Math.round(p.price / p.ventures);
+    ok(`${p.name} sits in the published band`, per >= 34515 && per <= 35556);
+  }
+
+  /* Above the ladder: the rate, never the total. This is the one that
+     matters — a seven-figure number inferred from a field that asks
+     about founders, not ventures, is a number he would be held to. */
+  const big = P.shape(10000);
+  ok('10,000 founders is treated as above the ladder', big.withinLadder === false);
+  ok('the rate is the published floor', big.ratePerVenture === 34515);
+  const bigDraft = P.draft({ first_name: 'A', organisation: 'B', country: 'C' }, big);
+  ok('the above-ladder draft states the rate', bigDraft.includes('£345.15 a venture'));
+  ok('the above-ladder draft carries no total',
+     !bigDraft.includes('3,451,500') && !/£[\d,]{9,}/.test(bigDraft));
+  ok('the above-ladder draft asks the volume question',
+     /number of ventures you expect/.test(bigDraft));
+  ok('the indicative total exists for his eyes only',
+     big.indicativeAnnualIfVentures === 10000 * 34515);
+
+  /* No number at all must never produce a priced reply. */
+  const none = P.draft({ first_name: 'A' }, P.shape('')); 
+  ok('a missing volume produces no price', !/£/.test(none));
+  ok('a missing volume asks for the number', /how many ventures/.test(none));
+
+  /* The setup fee is approved for the sovereign package only. £15,000 on
+     Community would be 211% of its annual fee. */
+  ok('setup is quoted at the sovereign tier', P.shape(206).setup === 1500000);
+  ok('setup is not invented below it', P.shape(64).setup === null);
+  ok('the smaller tiers carry the marker instead',
+     P.draft({ first_name: 'A' }, P.shape(64)).includes(P.SETUP_MARK));
+  ok('the sovereign tier carries a figure, not the marker',
+     !P.draft({ first_name: 'A' }, P.shape(206)).includes(P.SETUP_MARK));
+
+  /* The review link is signed. */
+  const tok = R.tokenFor('abc123');
+  ok('a token round-trips', R.readToken(tok) === 'abc123');
+  ok('a tampered signature is refused', R.readToken('abc123.' + 'a'.repeat(32)) === null);
+  ok('a malformed token is refused', R.readToken('nope') === null);
+  ok('an unsigned id is refused', R.readToken('abc123') === null);
+
+  /* Branding. The logo must be a hosted raster: Gmail and Outlook drop
+     inline SVG, so an SVG mark is simply absent where it matters most. */
+  ok('the email logo exists', fs.existsSync(new URL('./assets/email-logo.png', import.meta.url)));
+  const png = fs.readFileSync(new URL('./assets/email-logo.png', import.meta.url));
+  ok('and it is a real PNG', png[1] === 0x50 && png[2] === 0x4E && png[3] === 0x47);
+
+  const shells = {
+    'the shell': E.shell({ heading: 'H', bodyHtml: '<p>x</p>' }),
+    'the pilot reply': P.draftHtml(P.draft({ first_name: 'A' }, P.shape(64)))
+  };
+  for (const [what, html] of Object.entries(shells)) {
+    ok(`${what} carries the logo`, html.includes('/assets/email-logo.png'));
+    ok(`${what} carries no inline SVG`, !html.includes('<svg'));
+    ok(`${what} states the company`, html.includes('07955856'));
+    ok(`${what} states the ICO registration`, html.includes('ZC297465'));
+  }
+
+  /* Every sender goes through the shell rather than hand-rolled markup. */
+  for (const f of ['confirm.js', 'submission-created.js', 'pilot-review.js']) {
+    const src = fs.readFileSync(new URL('./netlify/functions/' + f, import.meta.url), 'utf8');
+    ok(`${f} uses the shared shell`, /from '\.\/_email\.js'/.test(src));
+    ok(`${f} hand-rolls no email document`, !/<!DOCTYPE html><html><body style="margin:0;padding:0;background/.test(src));
+  }
+
+  /* Reflow: a hard-wrapped source line must not become a <br> in prose,
+     or every client breaks the sentence mid-line. */
+  const htmlDraft = P.draftHtml(P.draft({ first_name: 'A', organisation: 'B', country: 'C' }, P.shape(64)));
+  const prose = (htmlDraft.match(/Track A is live[\s\S]*?<\/p>/) || [''])[0];
+  ok('prose paragraphs reflow instead of breaking', !prose.includes('<br>'));
+  ok('the numbered asks keep their line breaks', /1\. A start date\.<br>/.test(htmlDraft));
+
+  /* Nothing internal may be served. */
+  const toml = fs.readFileSync(new URL('./netlify.toml', import.meta.url), 'utf8');
+  const blks = toml.split('[[redirects]]').slice(1);
+  const blk = blks.find((b) => /from\s*=\s*"\/node_modules\/\*"/.test(b));
+  ok('node_modules is refused', !!blk && /status\s*=\s*404/.test(blk) && /force\s*=\s*true/.test(blk));
+  ok('node_modules is not committed',
+     fs.readFileSync(new URL('./.gitignore', import.meta.url), 'utf8').includes('node_modules'));
+  ok('the review page refuses indexing',
+     fs.readFileSync(new URL('./netlify/functions/pilot-review.js', import.meta.url), 'utf8')
+       .includes('noindex'));
 }
 
 

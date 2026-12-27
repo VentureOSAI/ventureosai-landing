@@ -1,0 +1,230 @@
+/**
+ * The commercial shape of a pilot request, and the draft reply.
+ *
+ * Deterministic on purpose. Every figure here is a commitment the founder
+ * can be held to, so the arithmetic is code that can be asserted against
+ * rather than prose a model produced. Nothing in this file calls out to a
+ * model, and the draft is assembled from the record's own numbers.
+ */
+
+import { shell, esc, INK, SLATE } from './_email.js';
+
+/* ── The ladder ────────────────────────────────────────────────────────
+   SOURCE OF TRUTH: ventureos-platform/netlify/functions/_plans.js.
+   This is a mirror, because the platform is a separate repository and a
+   build here cannot read it. Change the ladder there first, then here.
+   The invariants below are tested, so a mirror that drifts into an
+   impossible shape fails rather than quoting a wrong price. */
+export const LADDER = [
+  { key: 'community',   name: 'Community',                 price: 710000,  ventures: 20 },
+  { key: 'incubator',   name: 'Incubator',                 price: 960000,  ventures: 27 },
+  { key: 'accelerator', name: 'Accelerator',               price: 1600000, ventures: 46 },
+  { key: 'campus',      name: 'Campus',                    price: 2240000, ventures: 64 },
+  { key: 'ngo',         name: 'NGO Empower Pack',          price: 2560000, ventures: 74 },
+  { key: 'portfolio',   name: 'Portfolio Intelligence',    price: 3040000, ventures: 88 },
+  { key: 'corporate',   name: 'Corporate Venture Builder', price: 3830000, ventures: 110 },
+  { key: 'origination', name: 'Customer Origination Pack', price: 4620000, ventures: 133 },
+  { key: 'whitelabel',  name: 'White-label deployment',    price: 7110000, ventures: 206 }
+];
+
+export const CORE = { name: 'Core', price: 37000, ventures: 1 };
+export const SETUP_FEE = 1500000;   // £15,000, the sovereign setup fee
+export const FLOOR_PER_VENTURE = 34515; // £345.15, the published floor
+export const PILOT_SHARE = 0.25;    // a quarter of the annual fee
+
+/* While this is in the body the reply cannot be sent. It exists so a
+   figure nobody has approved is never invented, and never guessed at by
+   whoever is reading the draft in a hurry. */
+export const SETUP_MARK = '[SET THE SETUP FEE]';
+
+export const money = (pence) =>
+  '£' + (pence / 100).toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0,
+                                                maximumFractionDigits: 2 });
+
+/* Rounds to whole pence, so a quarter of an odd annual fee never carries
+   a fraction of a penny into a document someone signs. */
+const quarter = (pence) => Math.round(pence * PILOT_SHARE);
+
+/**
+ * What the submitted numbers imply commercially.
+ *
+ * Above the top of the ladder we return a rate and no total. The field
+ * asks how many founders go on the pilot, which is not the same question
+ * as how many ventures run in a year, and a total derived from reading
+ * one as the other is a number the founder would be held to. The rate is
+ * his to commit; the volume is theirs to confirm.
+ */
+export function shape(foundersRaw) {
+  const n = Number.parseInt(String(foundersRaw ?? '').replace(/[^0-9]/g, ''), 10);
+  if (!Number.isFinite(n) || n <= 0) return { known: false };
+
+  const top = LADDER[LADDER.length - 1];
+  if (n > top.ventures) {
+    return {
+      known: true, withinLadder: false, founders: n,
+      ratePerVenture: FLOOR_PER_VENTURE,
+      setup: SETUP_FEE,
+      /* For his eyes on the review page only — never placed in the draft. */
+      indicativeAnnualIfVentures: n * FLOOR_PER_VENTURE,
+      indicativePilotIfVentures: quarter(n * FLOOR_PER_VENTURE)
+    };
+  }
+
+  const pick = n <= CORE.ventures ? CORE : LADDER.find((p) => p.ventures >= n);
+  const annual = pick.price;
+  const pilot = quarter(annual);
+  return {
+    known: true, withinLadder: true, founders: n,
+    package: pick.name, ventures: pick.ventures,
+    annual, pilot, balance: annual - pilot,
+    perVenture: Math.round(annual / pick.ventures),
+    /* The £15,000 was derived for the sovereign package: 21.1% of its
+       £71,100 annual. Nothing approves it for the smaller packages, and
+       applying it there would quote a setup fee of 211% of Community's
+       annual fee. No scale has been agreed, so rather than invent one the
+       draft carries a marker and the review page refuses to send until a
+       figure replaces it. The decision is commercial, not arithmetic. */
+    setup: pick.key === 'whitelabel' ? SETUP_FEE : null,
+    setupApproved: pick.key === 'whitelabel'
+  };
+}
+
+const line = (s) => (s == null ? '' : String(s).trim());
+
+/** The draft, in his voice, as plain text he can edit in the box. */
+export function draft(record, sh) {
+  const first = line(record.first_name) || 'there';
+  const org   = line(record.organisation) || 'your organisation';
+  const ctry  = line(record.country) || 'the country you named';
+  const owner = line(record.outcome_owner);
+
+  const head = `Dear ${first},
+
+Thank you for asking about the ninety-day institutional pilot for ${org}.
+This is the schedule priced to the numbers you gave.`;
+
+  const ask = `What I need from you to put dates on this:
+
+1. A start date.
+2. ${ctry} confirmed as the pilot country.
+3. A named owner for the Track B contracts${owner ? ` — you put this down as ${owner}` : ''}.`;
+
+  const close = `Mohammad Bukkar
+Founder & Global CEO, Sceamdo Technologies Ltd`;
+
+  const tracks = `Track A is live on day one: a portal carrying ${org}'s own name, mark and
+colour, serving your cohort in ${ctry}. Nothing has to be approved, procured
+or integrated first.
+
+Track B runs in parallel, in your name, for the things that should be yours —
+telephony shortcodes, your identity-verification provider and independent
+security testing. You hold those contracts and pay at cost. Approvals still
+outstanding on Track B never delay sign-off on Track A.`;
+
+  if (!sh.known) {
+    return `${head.replace('the numbers you gave', 'what you have told me so far')}
+
+${tracks}
+
+The pilot is a quarter of the annual fee, fixed for the ninety days, with no
+per-use charges. Convert within thirty days of day ninety and the entire pilot
+fee is credited against year one.
+
+To price it I need one number: how many ventures you expect to run in the year.
+Send me that and the full schedule follows by return.
+
+${ask}
+
+${close}`;
+  }
+
+  if (!sh.withinLadder) {
+    return `${head}
+
+${tracks}
+
+At ${sh.founders.toLocaleString('en-GB')} founders you are past the published packages, so this is a
+sovereign deployment priced on your own volume rather than off the list.
+
+The rate is ${money(sh.ratePerVenture)} a venture a year. That is the floor, and it does not
+rise with volume. Setup is ${money(sh.setup)} once, covering the branded portal, your
+jurisdiction, wiring your telephony and identity contracts, and acceptance
+testing; it is quoted with your schedule and sits outside the credit.
+
+The pilot is a quarter of the annual fee, fixed for the ninety days, with no
+per-use charges. Convert within thirty days of day ninety and the entire pilot
+fee is credited against year one — you pay the balance and nothing twice.
+
+One question sets the total, and I would rather ask it than assume it: you gave
+${sh.founders.toLocaleString('en-GB')} founders on the pilot. Is that also the number of ventures you expect
+to run in the year? Those are different questions and they price differently.
+Confirm the annual volume and your schedule follows the same day.
+
+${ask}
+
+${close}`;
+  }
+
+  return `${head}
+
+${tracks}
+
+THE PACKAGE
+${sh.package} — ${sh.ventures} ventures in the year, ${money(sh.annual)} a year.
+That is ${money(sh.perVenture)} a venture, and it covers the ${sh.founders} founders you named.
+
+THE PILOT
+${money(sh.pilot)} for the ninety days, fixed, with no per-use charges.
+
+SETUP
+${sh.setupApproved ? money(sh.setup) : SETUP_MARK} once, covering the branded portal, your jurisdiction, wiring your
+telephony and identity contracts, and acceptance testing. It is separate from
+the credit below.
+
+WHAT COMES BACK
+Convert within thirty days of day ninety and the entire ${money(sh.pilot)} is credited
+against year one. You pay the balance of ${money(sh.balance)} and nothing twice.
+
+${ask}
+
+${close}`;
+}
+
+/* The same draft as branded HTML. The body stays plain text in the review
+   box so he can edit it without fighting markup; the shell is applied at
+   send time, and the plain text travels as the alternative part. */
+/* The draft is written with hard wraps so it reads well in the editing
+   box, but an email reflows to the reader's width — kept as <br> the
+   sentences break mid-line on every client. So single newlines become
+   spaces, except where the break carries meaning: the numbered asks and
+   the signature. */
+const LINEBREAKS_MATTER = (p) =>
+  /^\s*\d+\./m.test(p) || /Founder & Global CEO/.test(p);
+const flow = (p) => LINEBREAKS_MATTER(p)
+  ? esc(p).replace(/\n/g, '<br>')
+  : esc(p.replace(/\s*\n\s*/g, ' '));
+
+export function draftHtml(bodyText) {
+  const [head, ...rest] = String(bodyText).trim().split(/\n{2,}/);
+  const blocks = rest.map((p) => {
+    /* The all-caps labels are headings, not sentences. */
+    const m = p.match(/^(THE PACKAGE|THE PILOT|SETUP|WHAT COMES BACK)\n([\s\S]*)$/);
+    if (m) return `<p style="margin:0 0 6px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;`
+      + `letter-spacing:.09em;color:${SLATE};">${esc(m[1])}</p>`
+      + `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK};">`
+      + `${flow(m[2])}</p>`;
+    return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK};">`
+      + `${flow(p)}</p>`;
+  }).join('');
+  return shell({ heading: '', bodyHtml:
+    `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK};">`
+    + `${flow(head)}</p>${blocks}`,
+    preheader: 'Your ninety-day institutional pilot, priced to your numbers.' });
+}
+
+export function subjectFor(record, sh) {
+  const ctry = line(record.country) || 'your pilot';
+  return sh.known && sh.withinLadder
+    ? `Your ninety-day pilot — ${ctry}, ${sh.package}`
+    : `Your ninety-day pilot — ${ctry}`;
+}

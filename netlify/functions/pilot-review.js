@@ -1,0 +1,184 @@
+/**
+ * The review surface for a drafted pilot reply.
+ *
+ * GET  /pilot-review?t=<token>  the draft, the figures and an edit box
+ * POST same URL                 sends it, once, and records what went
+ *
+ * Deliberately not inside app.ventureosai.com: that is the customer's
+ * product and should not carry the sales desk or be coupled to its
+ * deploys. The token is single use and expires, because a link can leak
+ * through forwarding, scanners and history in ways a mailbox does not.
+ */
+import { getStore } from '@netlify/blobs';
+import crypto from 'node:crypto';
+import { shape, draft, draftHtml, subjectFor, money, SETUP_MARK } from './_pilotreply.js';
+import { shell, paras, esc, textShell, INK, SLATE, EMERALD } from './_email.js';
+
+const SITE_URL   = process.env.SITE_URL   || 'https://ventureosai.com';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'VentureOS AI <hello@ventureosai.com>';
+const { RESEND_API_KEY, CONFIRM_SECRET } = process.env;
+
+const SITE_ID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
+const BLOBS_TOKEN = process.env.NETLIFY_BLOBS_TOKEN;
+const openStore = () =>
+  SITE_ID && BLOBS_TOKEN
+    ? getStore({ name: 'waitlist', siteID: SITE_ID, token: BLOBS_TOKEN })
+    : getStore({ name: 'waitlist' });
+
+const TTL_MS = 72 * 60 * 60 * 1000;
+
+export const keyFor = (id) => `pilotdraft/${id}`;
+
+/** Signed so a guessed id is worthless without the secret. */
+export function sign(id) {
+  return crypto.createHmac('sha256', CONFIRM_SECRET || 'unset')
+    .update(`pilot:${id}`).digest('base64url').slice(0, 32);
+}
+export const tokenFor = (id) => `${id}.${sign(id)}`;
+export function readToken(t) {
+  const [id, sig] = String(t || '').split('.');
+  if (!id || !sig) return null;
+  const want = sign(id);
+  if (sig.length !== want.length) return null;
+  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want)) ? id : null;
+}
+
+const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>${esc(title)}</title>
+<style>
+  :root{--ink:${INK};--slate:${SLATE};--emerald:${EMERALD};--line:#DCE3EB;--paper:#F5F7FA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;padding:22px 14px}
+  .card{max-width:820px;margin:0 auto;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:26px}
+  h1{font-size:21px;margin:0 0 4px}
+  .sub{color:var(--slate);font-size:13.5px;margin:0 0 20px}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 20px}
+  .fig{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--paper)}
+  .fig b{display:block;font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;
+    color:var(--slate);text-transform:uppercase}
+  .fig span{font-size:17px;font-weight:600}
+  textarea{width:100%;min-height:430px;padding:15px;border:1px solid var(--line);border-radius:9px;
+    font:14px/1.7 ui-monospace,Menlo,monospace;resize:vertical;color:var(--ink)}
+  .warn{border:1px solid #D97706;background:#FFFBEB;border-radius:9px;padding:13px 15px;margin:0 0 18px}
+  .warn b{color:#92400E}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  button{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:13px 26px;
+    font-size:15px;font-weight:600;cursor:pointer}
+  button[disabled]{background:#9AA7B6;cursor:not-allowed}
+  .note{color:var(--slate);font-size:13px}
+  .done{border:1px solid var(--emerald);background:#ECFDF5;border-radius:9px;padding:15px}
+</style></head><body><div class="card">${inner}</div></body></html>`;
+
+const reply = (html, status = 200) => ({
+  statusCode: status,
+  headers: { 'Content-Type': 'text/html; charset=utf-8',
+             'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+  body: html
+});
+
+const gone = (msg) => reply(page('Not available',
+  `<h1>Not available</h1><p class="sub">${esc(msg)}</p>`), 410);
+
+export default async (request) => {
+  try {
+    const url = new URL(request.url);
+    const id = readToken(url.searchParams.get('t'));
+    if (!id) return gone('That link is not valid.');
+
+    const store = openStore();
+    const rec = await store.get(keyFor(id), { type: 'json' });
+    if (!rec) return gone('That draft no longer exists.');
+    if (rec.sent_at) return gone(`This reply was already sent on ${new Date(rec.sent_at).toUTCString()}.`);
+    if (Date.now() - new Date(rec.created_at).getTime() > TTL_MS)
+      return gone('That link has expired. Reply to the notification email instead.');
+
+    const sh = shape(rec.founders);
+
+    if (request.method === 'POST') {
+      const form = new URLSearchParams(await request.text());
+      const body = String(form.get('body') || '').trim();
+      if (!body) return gone('Nothing to send.');
+      if (body.includes(SETUP_MARK))
+        return reply(page('Setup fee not set',
+          `<h1>The setup fee is still unset</h1>
+           <p class="sub">The draft carries ${esc(SETUP_MARK)}. Nothing was sent.
+           Go back, replace it with a figure, and send again.</p>`), 400);
+
+      if (!RESEND_API_KEY) return gone('Mail is not configured.');
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: FROM_EMAIL, to: [rec.email], reply_to: 'hello@ventureosai.com',
+          subject: rec.subject, html: draftHtml(body), text: textShell(body)
+        })
+      });
+      if (!res.ok) {
+        const t = await res.text();
+        console.error('pilot reply send failed:', res.status, t);
+        return reply(page('Not sent', `<h1>It did not send</h1>
+          <p class="sub">The mail service refused it. Nothing was sent and the link still works.</p>
+          <pre class="note">${esc(t.slice(0, 300))}</pre>`), 502);
+      }
+      await store.setJSON(keyFor(id), { ...rec, sent_at: new Date().toISOString(), sent_body: body });
+      return reply(page('Sent', `<h1>Sent</h1>
+        <div class="done">The reply has gone to <b>${esc(rec.email)}</b>. This link is now closed.</div>`));
+    }
+
+    const figs = [];
+    if (sh.known && sh.withinLadder) {
+      figs.push(['Package', sh.package], ['Annual', money(sh.annual)],
+                ['Pilot (90 days)', money(sh.pilot)], ['Balance on convert', money(sh.balance)],
+                ['Per venture', money(sh.perVenture)],
+                ['Setup', sh.setupApproved ? money(sh.setup) : 'not approved at this tier']);
+    } else if (sh.known) {
+      figs.push(['Founders given', sh.founders.toLocaleString('en-GB')],
+                ['Rate', money(sh.ratePerVenture) + ' / venture'],
+                ['Setup', money(sh.setup)],
+                ['If that is annual volume', money(sh.indicativeAnnualIfVentures)],
+                ['— pilot would be', money(sh.indicativePilotIfVentures)]);
+    } else {
+      figs.push(['Volume', 'not given']);
+    }
+
+    const warn = !sh.known
+      ? `<div class="warn"><b>No usable number was submitted.</b> The draft asks for the annual
+         volume instead of quoting one.</div>`
+      : !sh.withinLadder
+        ? `<div class="warn"><b>Above the published ladder.</b> The indicative totals beside are for
+           you only and are <i>not</i> in the draft: they assume the founder count is the annual
+           venture count, which the form does not ask. The draft commits to the rate and asks the
+           question.</div>`
+        : (sh.setupApproved ? '' :
+           `<div class="warn"><b>${esc(SETUP_MARK)} is in the draft.</b> £15,000 was derived for the
+            sovereign package — 21.1% of its £71,100 — and nothing approves it at this tier, where it
+            would exceed the annual fee. Put a figure in before sending; the send is refused while
+            the marker is there.</div>`);
+
+    return reply(page('Pilot reply', `
+      <h1>${esc(rec.organisation || rec.email)}</h1>
+      <p class="sub">${esc(rec.country || 'country not given')} ·
+        ${esc(String(rec.founders ?? 'no number'))} founders ·
+        requested ${esc(new Date(rec.created_at).toUTCString())} ·
+        replying to <b>${esc(rec.email)}</b></p>
+      <div class="figs">${figs.map(([k, v]) =>
+        `<div class="fig"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>
+      ${warn}
+      <form method="POST">
+        <textarea name="body" spellcheck="true">${esc(rec.body)}</textarea>
+        <div class="row">
+          <button type="submit">Approve and send to ${esc(rec.email)}</button>
+          <span class="note">Subject: ${esc(rec.subject)} · the branded shell is applied on send</span>
+        </div>
+      </form>`));
+  } catch (err) {
+    console.error('pilot-review failed:', err);
+    return gone('Something went wrong.');
+  }
+};
+
+export const config = { path: '/pilot-review' };

@@ -1,0 +1,6 @@
+# Installed locally so the test suite can import @netlify/blobs. Netlify
+# installs its own copy at build time. The publish directory is the
+# repository root, so anything committed here is also served: keep this
+# out of the repository, and the rule in netlify.toml refuses the path
+# in case a copy ever reaches a deploy another way.
+node_modules/

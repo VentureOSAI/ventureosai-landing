@@ -6,6 +6,8 @@
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
 
+import { shell, button, INK, SLATE } from './_email.js';
+
 const SITE_URL   = process.env.SITE_URL   || 'https://ventureosai.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'VentureOS AI <hello@ventureosai.com>';
 const { RESEND_API_KEY, CONFIRM_SECRET } = process.env;
@@ -31,47 +33,32 @@ const INST_LINE_HTML = 'Thanks for contacting VentureOS AI. Confirm your email a
 /* A pilot and a deployment are different asks and get different replies. */
 const PILOT_LINE_HTML = 'Thanks for asking about the ninety-day institutional pilot. Confirm your email address and it reaches us &mdash; a named person replies with a schedule priced to the country and the number of founders you gave, not an autoresponder.';
 
-function emailHtml(firstName, link, isAmbassador, isPilot) {
+export function emailHtml(firstName, link, isAmbassador, isPilot) {
   const hi = firstName ? `Hi ${esc(firstName)},` : 'Hi,';
-  return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F5F7FA;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F7FA;padding:32px 16px;">
-<tr><td align="center">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#FFFFFF;border:1px solid #DCE3EB;border-radius:12px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
-    <tr><td style="background:#0B1220;padding:16px 24px;">
-      <span style="color:#FFFFFF;font-size:13px;letter-spacing:2px;font-family:monospace;">VENTUREOS&nbsp;AI</span>
-    </td></tr>
-    <tr><td style="padding:32px 24px 8px;">
-      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0A1020;">${isAmbassador ? 'One click and your code is issued' : (isPilot ? 'One click and your pilot request reaches us' : 'One click and your enquiry reaches us')}</h1>
-      <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1E293B;">${hi}</p>
-      <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#1E293B;">
-        ${isAmbassador ? AMB_LINE_HTML : (isPilot ? PILOT_LINE_HTML : INST_LINE_HTML)}
-      </p>
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-        <tr><td style="background:#0A1020;border-radius:6px;">
-          <a href="${link}" style="display:inline-block;padding:14px 26px;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;">Confirm my email</a>
-        </td></tr>
-      </table>
-      <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#5A6B80;">
-        If the button doesn't work, paste this into your browser:
-      </p>
-      <p style="margin:0 0 24px;font-size:12px;line-height:1.6;color:#047857;word-break:break-all;">${link}</p>
-      <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#5A6B80;">
-        This link expires in 7 days. If you didn't sign up, ignore this email &mdash; we won't contact you again and the record is deleted automatically.
-      </p>
-    </td></tr>
-    <tr><td style="padding:20px 24px 28px;border-top:1px solid #EDF1F6;">
-      <p style="margin:0;font-size:12px;line-height:1.6;color:#8496AA;">
-        VentureOS AI is operated by Sceamdo Technologies Ltd, London, United Kingdom.<br>
-        <a href="${SITE_URL}/privacy/" style="color:#5A6B80;">Privacy Policy</a> &nbsp;&middot;&nbsp;
-        <a href="${SITE_URL}/terms/" style="color:#5A6B80;">Terms of Use</a>
-      </p>
-    </td></tr>
-  </table>
-</td></tr></table>
-</body></html>`;
+  /* The shared branded shell, so the mark is on this as on everything
+     else. It replaces a hand-rolled card whose masthead was the words
+     VENTUREOS AI set in monospace — a wordmark, not the logo. */
+  return shell({
+    heading: isAmbassador ? 'One click and your code is issued'
+      : isPilot ? 'One click and your pilot request reaches us'
+      : 'One click and your enquiry reaches us',
+    preheader: 'Confirm your email address to finish.',
+    bodyHtml:
+      `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK};">${hi}</p>
+       <p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:${INK};">
+         ${isAmbassador ? AMB_LINE_HTML : (isPilot ? PILOT_LINE_HTML : INST_LINE_HTML)}
+       </p>`
+      + button(link, 'Confirm my email')
+      + `<p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:${SLATE};">
+           If the button doesn&rsquo;t work, paste this into your browser:</p>
+         <p style="margin:0 0 20px;font-size:12px;line-height:1.6;color:#047857;word-break:break-all;">${link}</p>
+         <p style="margin:0;font-size:13px;line-height:1.6;color:${SLATE};">
+           This link expires in 7 days. If you didn&rsquo;t sign up, ignore this email &mdash; we
+           won&rsquo;t contact you again and the record is deleted automatically.</p>`
+  });
 }
 
-function emailText(firstName, link, isAmbassador, isPilot) {
+export function emailText(firstName, link, isAmbassador, isPilot) {
   return `${firstName ? 'Hi ' + firstName + ',' : 'Hi,'}
 
 Thanks for contacting VentureOS AI.
