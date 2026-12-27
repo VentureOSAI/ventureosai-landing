@@ -747,5 +747,51 @@ await b.close(); srv.close();
      !/(6 member ventures|10 founders|20 startups|25 student ventures|30 enterprises|35 portfolio companies|50 ventures a year|60 business customers|80 ventures a year)/.test(html));
 }
 
+/* ── The comparison page ────────────────────────────────────────────
+   Naming twelve competitors with their prices is comparative
+   advertising, and a stale price is the first thing a competitor or a
+   procurement team checks. One vendor on this page changed its prices
+   four times in the ninety days to late December 2026, so the page
+   carries the date it was checked and this fails the build when that
+   date goes stale rather than letting it rot quietly. */
+{
+  const cmp = fs.readFileSync(path.join(ROOT, 'compare/index.html'), 'utf8');
+
+  const m = cmp.match(/PRICES CHECKED (\d{1,2} [A-Z]+ \d{4})/);
+  ok('the page says when the prices were checked', !!m, 'no checked-on date in the header');
+  if (m) {
+    const checked = new Date(m[1].replace(/([A-Z])([A-Z]+)/g, (_, a, b) => a + b.toLowerCase()));
+    const days = Math.floor((Date.now() - checked.getTime()) / 86400000);
+    ok(`the competitor prices were checked within 90 days (${days} days ago)`,
+       days >= 0 && days <= 90,
+       `checked ${m[1]} — re-verify each vendor's published price and update the date`);
+  }
+
+  /* Only vendors actually verified may be named. The four founder-kit
+     products in the source document could not be verified against any
+     independent source, and a different, established Founderkit exists,
+     so naming them risked both an unverifiable claim and a confusion. */
+  for (const v of ['Stripe Atlas', 'Firstbase', 'doola', 'LivePlan', 'Upmetrics',
+                   'VentureKit', 'PrometAI', 'IdeaBuddy']) {
+    ok(`${v} is on the comparison`, cmp.includes(v));
+  }
+  ok('no unverifiable founder kit is named', !/founderkit/i.test(cmp),
+     'these could not be verified and collide with an unrelated product of the same name');
+
+  /* The page must not undercut the ladder it is comparing against. */
+  ok('it quotes the current solo price', /&pound;370\/yr/.test(cmp));
+  ok('and the current institutional range', /&pound;7,100&ndash;&pound;71,100/.test(cmp));
+  ok('it carries no superseded price', !/£340|£990|£71,000|£38,000/.test(cmp));
+
+  /* What we will not claim has to stay on the page: it is the honest
+     half of a comparison and the first thing to be quietly dropped. */
+  ok('it still states what the platform will not do',
+     /do not file your company/i.test(cmp) && /do not take or hold/i.test(cmp));
+  ok('it still says where a competitor is the better answer',
+     /better answer/i.test(cmp));
+  ok('the page is reachable from the site',
+     fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('compare/index.html'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
