@@ -1300,21 +1300,44 @@ await b.close(); srv.close();
      products are the annual packages. */
   for (const n of [20, 100, 206, 10000, '']) {
     const d = P.draft({ first_name: 'A', organisation: 'B', country: 'C' }, P.shape(n));
-    ok(`${n || 'no volume'}: the draft says how it is paid`, /invoiced, not taken by card/.test(d));
+    ok(`${n || 'no volume'}: the draft says how it is paid`, /settled by bank transfer/.test(d));
     ok(`${n || 'no volume'}: it asks for the billing details`, /Billing details for the invoice/.test(d));
     ok(`${n || 'no volume'}: it asks about a purchase order`, /purchase-order reference/.test(d));
     /* Bank details must never travel in an email. */
-    ok(`${n || 'no volume'}: no account or sort code is in the body`,
-       !/sort code|IBAN|account number|\b\d{2}-\d{2}-\d{2}\b/i.test(d));
-    ok(`${n || 'no volume'}: it warns that emailed bank details are fraud`,
-       /treat it as fraudulent/.test(d));
+    ok(`${n || 'no volume'}: it states a payment deadline`,
+       new RegExp('payable within\\s+' + P.PAYMENT_DAYS + ' days').test(d));
+    ok(`${n || 'no volume'}: the start is tied to cleared funds, not the deadline`,
+       /whichever is the later/.test(d));
+    ok(`${n || 'no volume'}: the quote does not stay open for ever`,
+       new RegExp('holds for ' + P.PAYMENT_DAYS + ' days').test(d));
   }
   /* Within the ladder the invoiced amount is the pilot fee itself. */
-  ok('the invoiced amount is the pilot fee', /£9,575 is invoiced/.test(
+  ok('the transferred amount is the pilot fee', /£9,575 is settled by bank transfer/.test(
      P.draft({ first_name: 'A' }, P.shape(100))));
-  /* Above it, no figure is invoiced because none was quoted. */
-  ok('above the ladder it invoices no figure', /The pilot fee is invoiced/.test(
+  ok('above the ladder it names no figure', /The pilot fee is settled by bank transfer/.test(
      P.draft({ first_name: 'A' }, P.shape(10000))));
+
+  /* ── The bank details are not in the repository ──────────────────────
+     github.com/VentureOSAI/ventureosai-landing is public, so anything
+     written into a tracked file is published and stays in the history.
+     They are read from the environment. */
+  ok('the bank fields are read from the environment', P.BANK_FIELDS.length === 6);
+  const tracked = fs.readdirSync(new URL('./netlify/functions/', import.meta.url))
+    .filter((n) => n.endsWith('.js')).map((n) => 'netlify/functions/' + n)
+    .concat(['tests-brand.mjs']);
+  for (const f of tracked) {
+    const src = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+    ok(`${f} holds no real sort code`, !/\b\d{2}-\d{2}-\d{2}\b/.test(src.replace(/00-00-00/g, '')));
+    ok(`${f} holds no real IBAN`, !/\bGB\d{2}\s?[A-Z]{4}\b/.test(src.replace(/GB00 TEST/g, '')));
+  }
+  ok('the draft omits the block rather than inventing details',
+     P.bankBlock('X', {}) === null);
+  ok('and says so when they are missing',
+     /account details are sent with the invoice/.test(
+       (() => { const e = {}; const saved = { ...process.env };
+         for (const k of P.BANK_FIELDS) delete process.env[k];
+         const out = P.draft({ first_name: 'A' }, P.shape(100));
+         Object.assign(process.env, saved); return out; })()));
 
   /* The review link is signed. */
   const tok = R.tokenFor('abc123');

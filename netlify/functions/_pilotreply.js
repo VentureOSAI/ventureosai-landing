@@ -7,7 +7,71 @@
  * model, and the draft is assembled from the record's own numbers.
  */
 
+import crypto from 'node:crypto';
 import { shell, esc, INK, SLATE } from './_email.js';
+
+/* ── Where to pay ──────────────────────────────────────────────────────
+   Pilots are settled by bank transfer. The details are read from the
+   environment and are deliberately not in this file: the repository is
+   public, so anything written here is published to the world and stays
+   in the history, where it cannot be taken back.
+
+   Set on the site as BANK_ACCOUNT_NAME, BANK_NAME, BANK_SORT_CODE,
+   BANK_ACCOUNT_NO, BANK_SWIFT_BIC and BANK_IBAN. If any is missing the
+   draft says the details follow separately rather than inventing one,
+   and the review page shows which. */
+export const BANK_FIELDS = ['BANK_ACCOUNT_NAME', 'BANK_NAME', 'BANK_SORT_CODE',
+  'BANK_ACCOUNT_NO', 'BANK_SWIFT_BIC', 'BANK_IBAN'];
+export const bankMissing = (env = process.env) =>
+  BANK_FIELDS.filter((k) => !String(env[k] || '').trim());
+
+export function bankBlock(reference, env = process.env) {
+  if (bankMissing(env).length) return null;
+  return [
+    `Account name:   ${env.BANK_ACCOUNT_NAME}`,
+    `Bank:           ${env.BANK_NAME}`,
+    `Sort code:      ${env.BANK_SORT_CODE}`,
+    `Account number: ${env.BANK_ACCOUNT_NO}`,
+    `SWIFT/BIC:      ${env.BANK_SWIFT_BIC}`,
+    `IBAN:           ${env.BANK_IBAN}`,
+    `Reference:      ${reference}`
+  ].join('\n');
+}
+
+/* A short stable reference so a transfer can be matched to the enquiry
+   without reading the narrative. Derived from the address, so the same
+   institution always quotes the same one, and short enough for the
+   reference field on a bank transfer. */
+/* ── Payment terms ─────────────────────────────────────────────────────
+   Thirty days, not fourteen or twenty-eight. A UK contracting authority
+   is already bound to pay an undisputed invoice within thirty days —
+   regulation 113 of the Public Contracts Regulations 2015, carried
+   forward by section 68 of the Procurement Act 2023 — so thirty is the
+   figure their own finance team works to and is not negotiated.
+   Fourteen would be breached routinely by an approval cycle, and a term
+   that is always breached is worse than none.
+
+   The second clause matters more than the first. The pilot is prepaid:
+   Track A is live on day one. Without tying the start to cleared funds,
+   a thirty-day term could oblige a branded portal to be stood up for an
+   institution that has not paid. So the invoice is due in thirty days
+   and the start is the later of the agreed date and the transfer
+   arriving.
+
+   Nothing is said about interest. The statutory right to it under the
+   Late Payment of Commercial Debts (Interest) Act 1998 applies whether
+   or not it is written here, and an interest clause in the email that
+   wins the work reads as a threat.
+
+   One number, changed in one place. */
+export const PAYMENT_DAYS = 30;
+
+export function paymentRef(email) {
+  const h = crypto.createHash('sha256').update(String(email || '').trim().toLowerCase()).digest();
+  const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = ''; for (let i = 0; i < 4; i++) out += alpha[h[i] % alpha.length];
+  return `VOSP-${out}`;
+}
 
 /* ── The ladder ────────────────────────────────────────────────────────
    SOURCE OF TRUTH: ventureos-platform/netlify/functions/_plans.js.
@@ -159,11 +223,22 @@ This is the schedule priced to the numbers you gave.`;
      into a plausible email thread, and a reply that quotes a figure and
      then asks for money is exactly the thread a forger wants to imitate.
      Saying so here costs a sentence and makes the forgery visible. */
-  const payment = (amount) => `How it is paid: ${amount} is invoiced, not taken by card.
-Send the billing details below and the invoice follows the same day, payable
-before Track A goes live on day one. Our bank details appear on the invoice
-itself and never in an email — if you are ever sent account details for us in
-a message, treat it as fraudulent and telephone me before paying anything.`;
+  const ref = paymentRef(record.email);
+  const bank = bankBlock(ref);
+  const terms = `An invoice follows the billing details below, payable within
+${PAYMENT_DAYS} days. Track A goes live on the start date you give me or on the
+transfer reaching us, whichever is the later, so paying sooner starts you
+sooner. This schedule holds for ${PAYMENT_DAYS} days from today.`;
+
+  const payment = (amount) => bank
+    ? `How it is paid: ${amount} is settled by bank transfer. ${terms}
+
+${bank}
+
+These details do not change. If you are ever sent different ones in our name,
+telephone me before you pay anything.`
+    : `How it is paid: ${amount} is settled by bank transfer. ${terms}
+The account details are sent with the invoice.`;
 
   const close = `Mohammad Bukkar
 Founder & Global CEO, Sceamdo Technologies Ltd`;
@@ -262,7 +337,8 @@ ${close}`;
    spaces, except where the break carries meaning: the numbered asks and
    the signature. */
 const LINEBREAKS_MATTER = (p) =>
-  /^\s*\d+\./m.test(p) || /Founder & Global CEO/.test(p);
+  /^\s*\d+\./m.test(p) || /Founder & Global CEO/.test(p)
+  || /^(Account name|Bank|Sort code|IBAN):/m.test(p);
 const flow = (p) => LINEBREAKS_MATTER(p)
   ? esc(p).replace(/\n/g, '<br>')
   : esc(p.replace(/\s*\n\s*/g, ' '));
