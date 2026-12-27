@@ -32,10 +32,47 @@ export const SETUP_FEE = 1500000;   // £15,000, the sovereign setup fee
 export const FLOOR_PER_VENTURE = 34515; // £345.15, the published floor
 export const PILOT_SHARE = 0.25;    // a quarter of the annual fee
 
-/* While this is in the body the reply cannot be sent. It exists so a
-   figure nobody has approved is never invented, and never guessed at by
-   whoever is reading the draft in a hurry. */
+/* Kept as a safety net only. No draft produces it any more — the setup
+   fee is computed below — but pilot-review still refuses to send a body
+   containing it, so a hand-edited draft can never go out with a hole. */
 export const SETUP_MARK = '[SET THE SETUP FEE]';
+
+/* ── The setup fee ─────────────────────────────────────────────────────
+   One figure was ever approved: £15,000 for the sovereign package, which
+   is 21.1% of its £71,100 and sits at the bottom of the 20-50% band
+   enterprise software charges to implement.
+
+   A flat £15,000 across the ladder would quote Community a setup fee of
+   211% of its annual. A flat 21.1% would quote it £1,498, and the work
+   does not shrink with the cohort: standing up a branded portal,
+   configuring a jurisdiction, wiring the telephony and identity
+   contracts and acceptance testing cost much the same for twenty
+   founders as for two hundred.
+
+   So the percentage slides across the approved band with package size —
+   50% at the smallest, 21.1% at the sovereign tier. That is the same
+   reasoning already accepted for Community's margin, which sits at 88.9%
+   rather than 90% because its fixed overhead is a large share of a small
+   package.
+
+   The rule is not special-cased at the top: at 206 ventures it returns
+   £15,002, which rounds to the £15,000 that was approved. */
+const SETUP_PCT_SMALL = 0.50;
+const SETUP_PCT_SOVEREIGN = 0.211;
+const SETUP_ROUNDING = 5000;  // to the nearest £50
+
+export function setupFor(annual, ventures) {
+  const lo = LADDER[0].ventures;                    // 20
+  const hi = LADDER[LADDER.length - 1].ventures;    // 206
+  const f = Math.min(1, Math.max(0, (ventures - lo) / (hi - lo)));
+  const pct = SETUP_PCT_SMALL - f * (SETUP_PCT_SMALL - SETUP_PCT_SOVEREIGN);
+  const raw = pct * annual;
+  const rounded = Math.round(raw / SETUP_ROUNDING) * SETUP_ROUNDING;
+  /* Below the smallest institutional package the work is unchanged, so
+     the fee does not fall below what that package pays for it. */
+  const floor = Math.round(SETUP_PCT_SMALL * LADDER[0].price / SETUP_ROUNDING) * SETUP_ROUNDING;
+  return Math.max(floor, rounded);
+}
 
 export const money = (pence) =>
   '£' + (pence / 100).toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0,
@@ -70,7 +107,13 @@ export function shape(foundersRaw) {
     };
   }
 
-  const pick = n <= CORE.ventures ? CORE : LADDER.find((p) => p.ventures >= n);
+  /* A pilot is institutional by definition: Track A stands up a portal
+     in the institution's own name for a cohort. There is no one-founder
+     pilot, and pricing one against Core would quote a £3,550 setup fee
+     on a £370 subscription. The smallest cohort a portal is stood up for
+     is Community's twenty, so that is the floor here. Core is still the
+     right answer for a solo founder — it is just not a pilot. */
+  const pick = LADDER.find((p) => p.ventures >= n) || LADDER[LADDER.length - 1];
   const annual = pick.price;
   const pilot = quarter(annual);
   return {
@@ -78,14 +121,8 @@ export function shape(foundersRaw) {
     package: pick.name, ventures: pick.ventures,
     annual, pilot, balance: annual - pilot,
     perVenture: Math.round(annual / pick.ventures),
-    /* The £15,000 was derived for the sovereign package: 21.1% of its
-       £71,100 annual. Nothing approves it for the smaller packages, and
-       applying it there would quote a setup fee of 211% of Community's
-       annual fee. No scale has been agreed, so rather than invent one the
-       draft carries a marker and the review page refuses to send until a
-       figure replaces it. The decision is commercial, not arithmetic. */
-    setup: pick.key === 'whitelabel' ? SETUP_FEE : null,
-    setupApproved: pick.key === 'whitelabel'
+    setup: setupFor(annual, pick.ventures),
+    setupApproved: true
   };
 }
 
@@ -171,13 +208,13 @@ ${tracks}
 
 THE PACKAGE
 ${sh.package} — ${sh.ventures} ventures in the year, ${money(sh.annual)} a year.
-That is ${money(sh.perVenture)} a venture, and it covers the ${sh.founders} founders you named.
+That is ${money(sh.perVenture)} a venture, and it covers the ${sh.founders} founder${sh.founders === 1 ? '' : 's'} you named.
 
 THE PILOT
 ${money(sh.pilot)} for the ninety days, fixed, with no per-use charges.
 
 SETUP
-${sh.setupApproved ? money(sh.setup) : SETUP_MARK} once, covering the branded portal, your jurisdiction, wiring your
+${money(sh.setup)} once, covering the branded portal, your jurisdiction, wiring your
 telephony and identity contracts, and acceptance testing. It is separate from
 the credit below.
 

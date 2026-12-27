@@ -1253,14 +1253,38 @@ await b.close(); srv.close();
   ok('a missing volume produces no price', !/£/.test(none));
   ok('a missing volume asks for the number', /how many ventures/.test(none));
 
-  /* The setup fee is approved for the sovereign package only. £15,000 on
-     Community would be 211% of its annual fee. */
-  ok('setup is quoted at the sovereign tier', P.shape(206).setup === 1500000);
-  ok('setup is not invented below it', P.shape(64).setup === null);
-  ok('the smaller tiers carry the marker instead',
-     P.draft({ first_name: 'A' }, P.shape(64)).includes(P.SETUP_MARK));
-  ok('the sovereign tier carries a figure, not the marker',
-     !P.draft({ first_name: 'A' }, P.shape(206)).includes(P.SETUP_MARK));
+  /* The setup fee is computed across the approved 20-50% band rather
+     than flat. Flat £15,000 would be 211% of Community's annual; flat
+     21.1% would be £1,498 for work that does not shrink with the cohort. */
+  ok('the sovereign tier reproduces the approved £15,000', P.shape(206).setup === 1500000,
+     'the rule is not special-cased there: 21.1% of £71,100 rounds to it');
+  ok('the smallest package pays the top of the band', P.shape(20).setup === 355000);
+
+  let prev = 0;
+  for (const p of P.LADDER) {
+    const sh = P.shape(p.ventures);
+    ok(`${p.name}: setup never exceeds the annual fee`, sh.setup < sh.annual);
+    ok(`${p.name}: setup sits inside the 20-50% band`,
+       sh.setup / sh.annual >= 0.20 && sh.setup / sh.annual <= 0.50);
+    ok(`${p.name}: setup does not fall as the package grows`, sh.setup >= prev);
+    prev = sh.setup;
+  }
+
+  /* No draft may carry the marker any more; the send-time refusal stays
+     as a net for a hand-edited body. */
+  for (const n of [1, 20, 64, 206, 10000])
+    ok(`${n} founders: the draft carries a figure, not a hole`,
+       !P.draft({ first_name: 'A' }, P.shape(n)).includes(P.SETUP_MARK));
+  ok('the review page still refuses a body containing the marker',
+     fs.readFileSync(new URL('./netlify/functions/pilot-review.js', import.meta.url), 'utf8')
+       .includes('body.includes(SETUP_MARK)'));
+
+  /* A pilot is institutional. One founder priced against Core would quote
+     a £3,550 setup fee on a £370 subscription. */
+  ok('a one-founder pilot floors at the smallest institutional package',
+     P.shape(1).package === 'Community');
+  ok('and reads as one founder, not one founders',
+     /covers the 1 founder you named/.test(P.draft({ first_name: 'A' }, P.shape(1))));
 
   /* The review link is signed. */
   const tok = R.tokenFor('abc123');
