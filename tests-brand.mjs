@@ -1148,5 +1148,47 @@ await b.close(); srv.close();
 }
 
 
+/* ── Every table scrolls inside its own box ─────────────────────────────
+   A table with no wrapper makes its own minimum width the page's minimum
+   width. The four-column storage table on /cookies/ measured 457px and
+   dragged the whole 390px layout sideways, sidebar and all. Five tables
+   across three pages had no wrapper; only one had content long enough to
+   show it yet. Wrapped 27 December 2026.
+
+   Checked per table, by walking the markup, rather than with one regex
+   over the file — two guards earlier today passed because a neighbouring
+   block satisfied them. */
+{
+  const dir = new URL('.', import.meta.url);
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.html'))
+    .concat(fs.readdirSync(dir, { withFileTypes: true })
+      .filter(d => d.isDirectory() && !['netlify', 'node_modules', '.git'].includes(d.name))
+      .map(d => d.name + '/index.html'))
+    .filter(f => { try { fs.accessSync(new URL('./' + f, import.meta.url)); return true; }
+                   catch { return false; } });
+
+  let tables = 0;
+  for (const f of files) {
+    const t = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+    const opens = [...t.matchAll(/<table[^>]*>/g)];
+    if (!opens.length) continue;
+
+    for (const m of opens) {
+      tables++;
+      /* The nearest open tag before this table must be the wrapper. */
+      const before = t.slice(0, m.index);
+      const lastDiv = before.lastIndexOf('<div');
+      const wrapped = lastDiv !== -1 &&
+        /^<div[^>]*class="[^"]*\bscroll\b/.test(before.slice(lastDiv));
+      ok(`${f}: the table at ${m.index} sits in a scroll wrapper`, wrapped);
+    }
+
+    ok(`${f} carries the scroll rule`, /\.scroll\{[^}]*overflow-x:auto/.test(t));
+    ok(`${f} lets the column shrink`, /\.doc\{[^}]*min-width:0/.test(t));
+  }
+  ok('every table on the site was checked', tables === 7);
+}
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

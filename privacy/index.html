@@ -431,6 +431,15 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .navtoggle{display:block}
   .hdr .btn-hdr{display:none}
 }
+
+/* A wide table must scroll inside its own box. Without this the table's
+   minimum width becomes the page's minimum width: the four-column
+   storage table measured 457px and dragged the whole 390px layout
+   sideways, sidebar and all. The same fault was fixed on /compare/ and
+   this is that fix. .doc needs min-width:0 or the grid item refuses to
+   shrink below its content and the wrapper never gets the chance. */
+.scroll{overflow-x:auto;margin:18px 0;max-width:100%;min-width:0}
+.doc{min-width:0}
 </style>
 <link rel="stylesheet" href="/brand.css">
 </head>
@@ -515,6 +524,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <p>Where you reach us through a partner organisation, we may receive basic profile data from them for verification.</p>
 
 <h2 id="s3">3. Why we hold it</h2>
+<div class="scroll">
 <table class="doctable">
 <thead><tr><th>Purpose</th><th>Legal basis (UK GDPR)</th></tr></thead>
 <tbody>
@@ -523,9 +533,11 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <tr><td>Keeping the service secure and working</td><td>Legitimate interest</td></tr>
 <tr><td>Records we are required to keep, including those relating to payments</td><td>Legal obligation</td></tr>
 </tbody></table>
+</div>
 <p><strong>We do not sell your personal data, share it with advertisers, or build a profile of you. We do not use your venture content to train any model, and we do not pass it to anyone else to train on.</strong></p>
 
 <h2 id="s4">4. How long we keep it</h2>
+<div class="scroll">
 <table class="doctable">
 <thead><tr><th>What</th><th>How long</th></tr></thead>
 <tbody>
@@ -534,6 +546,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <tr><td>Enquiry record</td><td>Until you ask us to remove it, or 24 months from your last contact. Unconfirmed enquiries are deleted after 7 days</td></tr>
 <tr><td>Correspondence</td><td>24 months from the last message</td></tr>
 </tbody></table>
+</div>
 
 <h2 id="s5">5. Who else handles it</h2>
 <p>We use a small number of established third-party providers, each under a data processing agreement and each acting only on our instructions. We name the categories rather than the companies, because our supplier arrangements are commercially confidential:</p>

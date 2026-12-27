@@ -431,6 +431,15 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .navtoggle{display:block}
   .hdr .btn-hdr{display:none}
 }
+
+/* A wide table must scroll inside its own box. Without this the table's
+   minimum width becomes the page's minimum width: the four-column
+   storage table measured 457px and dragged the whole 390px layout
+   sideways, sidebar and all. The same fault was fixed on /compare/ and
+   this is that fix. .doc needs min-width:0 or the grid item refuses to
+   shrink below its content and the wrapper never gets the chance. */
+.scroll{overflow-x:auto;margin:18px 0;max-width:100%;min-width:0}
+.doc{min-width:0}
 </style>
 <link rel="stylesheet" href="/brand.css">
 </head>
@@ -502,18 +511,22 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <p>This policy covers ventureosai.com, including the Venture Engine. Our free tools at tools.ventureosai.com are separate applications and are covered in section 4.</p>
 <h2 id="s2">2. Cookies: none</h2>
 <div class="callout"><div class="kicker">Plain answer</div><p>This website sets <strong>no cookies at all</strong>. No analytics, no advertising pixel, no session tracking, no third-party tag. That is why you have never been shown a cookie banner &mdash; under UK law one is required before non-essential cookies are set, and we set none.</p></div>
+<div class="scroll">
 <table class="doctable">
 <thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead>
 <tbody><tr><td colspan="3">None. This table will be populated if that ever changes.</td></tr></tbody>
 </table>
+</div>
 <h2 id="s3">3. Browser storage the Venture Engine uses</h2>
 <p>This website &mdash; ventureosai.com &mdash; stores nothing in your browser at all. The Venture Engine, which runs at <code>app.ventureosai.com</code>, uses your browser&rsquo;s <code>localStorage</code> for two things. Neither is a cookie, and neither is transmitted to any server, including ours &mdash; but both are storage on your device, so they are set out here in full.</p>
+<div class="scroll">
 <table class="doctable">
 <thead><tr><th>Key</th><th>What it holds</th><th>Why</th><th>Cleared when</th></tr></thead>
 <tbody>
 <tr><td><code>vosai_sub</code></td><td>Your activation code</td><td>So the engine recognises your subscription in this browser without a password. Carries no payment detail.</td><td>You remove it in the engine, or clear site data</td></tr>
 <tr><td><code>vos_intent</code></td><td>The sentence you typed on this site before you were taken to the engine</td><td>So your own words appear in the New venture box rather than an empty one</td><td>Automatically, the moment it is used once</td></tr>
 </tbody></table>
+</div>
 <p><strong>Both are first-party, functional, and stay on your device.</strong> Neither identifies you to us or to anyone else, and neither is used for analytics or advertising. Under UK PECR this is storage strictly necessary for a service you have actively requested, so it does not require consent &mdash; but you should know it is there, which is why it is listed.</p>
 <p>Your venture itself is not kept in your browser. It is stored on our servers against your subscription, so that it persists between sessions and across devices; the <a href="../privacy/index.html">Privacy Policy</a> sets out what is held and for how long.</p>
 <p>To remove the two items above: clear site data for app.ventureosai.com in your browser settings, or use <strong>Remove from this browser</strong> in the engine, which clears the activation code.</p>

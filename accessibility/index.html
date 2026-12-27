@@ -431,6 +431,15 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .navtoggle{display:block}
   .hdr .btn-hdr{display:none}
 }
+
+/* A wide table must scroll inside its own box. Without this the table's
+   minimum width becomes the page's minimum width: the four-column
+   storage table measured 457px and dragged the whole 390px layout
+   sideways, sidebar and all. The same fault was fixed on /compare/ and
+   this is that fix. .doc needs min-width:0 or the grid item refuses to
+   shrink below its content and the wrapper never gets the chance. */
+.scroll{overflow-x:auto;margin:18px 0;max-width:100%;min-width:0}
+.doc{min-width:0}
 </style>
 <link rel="stylesheet" href="/brand.css">
 </head>
@@ -516,6 +525,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <p>In the UK, if you are unhappy with our response, the Equality Advisory and Support Service advises on rights under the Equality Act 2010.</p>
 <h2 id="s5">5. Version and review</h2>
 <p>This statement is reviewed when the site changes materially, and at least annually.</p>
+<div class="scroll">
 <table class="doctable">
 <thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead>
 <tbody>
@@ -523,6 +533,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
 <tr><td>1.0</td><td>6 August 2026</td><td>First published.</td></tr>
 </tbody>
 </table>
+</div>
       </article>
     </div>
   </div>
