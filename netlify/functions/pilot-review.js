@@ -43,17 +43,27 @@ export function readToken(t) {
   return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want)) ? id : null;
 }
 
+/* Branded like the rest of VentureOS AI. This page was plain: correct,
+   and anonymous. It is a VentureOS AI surface and carries the mark, the
+   rule and the company line like everything else — the logo as the same
+   hosted PNG the emails use, so there is one file to change. */
 const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>${esc(title)}</title>
+<link rel="icon" href="${SITE_URL}/favicon.svg">
+<title>${esc(title)} · VentureOS AI</title>
 <style>
   :root{--ink:${INK};--slate:${SLATE};--emerald:${EMERALD};--line:#DCE3EB;--paper:#F5F7FA}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);
     font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;padding:22px 14px}
-  .card{max-width:820px;margin:0 auto;background:#fff;border:1px solid var(--line);
-    border-radius:12px;padding:26px}
+  .shell{max-width:820px;margin:0 auto}
+  .mast{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+  .mast img{display:block;width:170px;height:40px}
+  .rule{height:3px;width:54px;background:var(--emerald);border-radius:2px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px}
+  .legal{max-width:820px;margin:18px auto 0;font-size:12px;line-height:1.6;color:var(--slate)}
+  .legal a{color:var(--slate)}
   h1{font-size:21px;margin:0 0 4px}
   .sub{color:var(--slate);font-size:13.5px;margin:0 0 20px}
   .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 20px}
@@ -71,7 +81,22 @@ const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head>
   button[disabled]{background:#9AA7B6;cursor:not-allowed}
   .note{color:var(--slate);font-size:13px}
   .done{border:1px solid var(--emerald);background:#ECFDF5;border-radius:9px;padding:15px}
-</style></head><body><div class="card">${inner}</div></body></html>`;
+</style></head><body>
+<div class="shell">
+  <div class="mast">
+    <a href="${SITE_URL}/"><img src="${SITE_URL}/assets/email-logo.png"
+       width="170" height="40" alt="VentureOS AI"></a>
+  </div>
+  <div class="rule"></div>
+  <div class="card">${inner}</div>
+  <p class="legal">
+    Internal review surface &mdash; not indexed, and the link works once.
+    VentureOS AI is a product of Sceamdo Technologies Ltd, registered in England and
+    Wales, company number 07955856, registered office Office 498, Unit 5, 399&ndash;405
+    Oxford Street, Mayfair, London W1C 2BU. Data controller ICO registration ZC297465.
+  </p>
+</div>
+</body></html>`;
 
 /* A Response, not { statusCode, headers, body }. Exporting a default
    handler with a config makes this a v2 function, and a v2 handler that

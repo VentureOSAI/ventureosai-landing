@@ -1305,6 +1305,11 @@ await b.close(); srv.close();
   ok('the email logo exists', fs.existsSync(new URL('./assets/email-logo.png', import.meta.url)));
   const png = fs.readFileSync(new URL('./assets/email-logo.png', import.meta.url));
   ok('and it is a real PNG', png[1] === 0x50 && png[2] === 0x4E && png[3] === 0x47);
+  /* Byte 25 of a PNG is the colour type; 6 is RGBA. Rendered on an
+     opaque white background it looked right on the email's white card
+     and showed as a white box on the review page's grey. */
+  ok('the logo is transparent, not a white box', png[25] === 6,
+     'colour type ' + png[25] + ', wanted 6 (RGBA)');
 
   const shells = {
     'the shell': E.shell({ heading: 'H', bodyHtml: '<p>x</p>' }),
@@ -1424,6 +1429,11 @@ await b.close(); srv.close();
     ok('the page shows the computed setup fee', html.includes('£9,650'));
     ok('the draft is editable', /<textarea[^>]*name="body"/.test(html));
     ok('the page refuses indexing', html.includes('noindex'));
+    /* It is a VentureOS AI surface and carries the mark like the rest. */
+    ok('the review page carries the logo', html.includes('/assets/email-logo.png'));
+    ok('the review page carries the brand rule', /class="rule"/.test(html));
+    ok('the review page states the company', html.includes('07955856'));
+    ok('the review page states the ICO registration', html.includes('ZC297465'));
     ok('and is not cached', res.headers.get('cache-control') === 'no-store');
 
     /* The send is refused while a marker is in the body. */
