@@ -144,7 +144,26 @@ This is the schedule priced to the numbers you gave.`;
 
 1. A start date.
 2. ${ctry} confirmed as the pilot country.
-3. A named owner for the Track B contracts${owner ? ` — you put this down as ${owner}` : ''}.`;
+3. A named owner for the Track B contracts${owner ? ` — you put this down as ${owner}` : ''}.
+4. Billing details for the invoice: the legal entity and its address, a
+   finance contact, and a purchase-order reference if your process needs one.`;
+
+  /* The reply asked for three things and never said how to pay. An
+     institution at this size pays against an invoice through
+     procurement, not a card link — and there is no pilot price on the
+     payment account to link to in any case; the ten live products are
+     the annual packages.
+
+     Bank details are named as belonging on the invoice and nowhere
+     else. Invoice-redirection fraud works by putting account details
+     into a plausible email thread, and a reply that quotes a figure and
+     then asks for money is exactly the thread a forger wants to imitate.
+     Saying so here costs a sentence and makes the forgery visible. */
+  const payment = (amount) => `How it is paid: ${amount} is invoiced, not taken by card.
+Send the billing details below and the invoice follows the same day, payable
+before Track A goes live on day one. Our bank details appear on the invoice
+itself and never in an email — if you are ever sent account details for us in
+a message, treat it as fraudulent and telephone me before paying anything.`;
 
   const close = `Mohammad Bukkar
 Founder & Global CEO, Sceamdo Technologies Ltd`;
@@ -169,6 +188,8 @@ fee is credited against year one.
 
 To price it I need one number: how many ventures you expect to run in the year.
 Send me that and the full schedule follows by return.
+
+${payment('The pilot fee')}
 
 ${ask}
 
@@ -197,6 +218,8 @@ ${sh.founders.toLocaleString('en-GB')} founders on the pilot. Is that also the n
 to run in the year? Those are different questions and they price differently.
 Confirm the annual volume and your schedule follows the same day.
 
+${payment('The pilot fee')}
+
 ${ask}
 
 ${close}`;
@@ -222,6 +245,9 @@ WHAT COMES BACK
 Convert within thirty days of day ninety and the entire ${money(sh.pilot)} is credited
 against year one. You pay the balance of ${money(sh.balance)} and nothing twice.
 
+PAYMENT
+${payment(money(sh.pilot))}
+
 ${ask}
 
 ${close}`;
@@ -245,7 +271,7 @@ export function draftHtml(bodyText) {
   const [head, ...rest] = String(bodyText).trim().split(/\n{2,}/);
   const blocks = rest.map((p) => {
     /* The all-caps labels are headings, not sentences. */
-    const m = p.match(/^(THE PACKAGE|THE PILOT|SETUP|WHAT COMES BACK)\n([\s\S]*)$/);
+    const m = p.match(/^(THE PACKAGE|THE PILOT|SETUP|WHAT COMES BACK|PAYMENT)\n([\s\S]*)$/);
     if (m) return `<p style="margin:0 0 6px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;`
       + `letter-spacing:.09em;color:${SLATE};">${esc(m[1])}</p>`
       + `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK};">`

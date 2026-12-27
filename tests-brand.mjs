@@ -1293,6 +1293,29 @@ await b.close(); srv.close();
   ok('and reads as one founder, not one founders',
      /covers the 1 founder you named/.test(P.draft({ first_name: 'A' }, P.shape(1))));
 
+
+  /* The reply quoted a fee and never said how to pay it. An institution
+     at this size pays on invoice through procurement, and there is no
+     pilot price on the payment account to link to: the ten live
+     products are the annual packages. */
+  for (const n of [20, 100, 206, 10000, '']) {
+    const d = P.draft({ first_name: 'A', organisation: 'B', country: 'C' }, P.shape(n));
+    ok(`${n || 'no volume'}: the draft says how it is paid`, /invoiced, not taken by card/.test(d));
+    ok(`${n || 'no volume'}: it asks for the billing details`, /Billing details for the invoice/.test(d));
+    ok(`${n || 'no volume'}: it asks about a purchase order`, /purchase-order reference/.test(d));
+    /* Bank details must never travel in an email. */
+    ok(`${n || 'no volume'}: no account or sort code is in the body`,
+       !/sort code|IBAN|account number|\b\d{2}-\d{2}-\d{2}\b/i.test(d));
+    ok(`${n || 'no volume'}: it warns that emailed bank details are fraud`,
+       /treat it as fraudulent/.test(d));
+  }
+  /* Within the ladder the invoiced amount is the pilot fee itself. */
+  ok('the invoiced amount is the pilot fee', /£9,575 is invoiced/.test(
+     P.draft({ first_name: 'A' }, P.shape(100))));
+  /* Above it, no figure is invoiced because none was quoted. */
+  ok('above the ladder it invoices no figure', /The pilot fee is invoiced/.test(
+     P.draft({ first_name: 'A' }, P.shape(10000))));
+
   /* The review link is signed. */
   const tok = R.tokenFor('abc123');
   ok('a token round-trips', R.readToken(tok) === 'abc123');
