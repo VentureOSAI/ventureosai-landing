@@ -28,8 +28,10 @@ const esc = (s) => String(s == null ? '' : s)
    An ambassador is one click from a code, not from a five-day wait. */
 const AMB_LINE_HTML = 'Confirm your email address and your ambassador code is issued straight away &mdash; it arrives in this inbox, with the link to share.';
 const INST_LINE_HTML = 'Thanks for contacting VentureOS AI. Confirm your email address and your enquiry reaches us &mdash; a named person will reply to you directly, not an autoresponder.';
+/* A pilot and a deployment are different asks and get different replies. */
+const PILOT_LINE_HTML = 'Thanks for asking about the ninety-day institutional pilot. Confirm your email address and it reaches us &mdash; a named person replies with a schedule priced to the country and the number of founders you gave, not an autoresponder.';
 
-function emailHtml(firstName, link, isAmbassador) {
+function emailHtml(firstName, link, isAmbassador, isPilot) {
   const hi = firstName ? `Hi ${esc(firstName)},` : 'Hi,';
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F5F7FA;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F7FA;padding:32px 16px;">
@@ -39,10 +41,10 @@ function emailHtml(firstName, link, isAmbassador) {
       <span style="color:#FFFFFF;font-size:13px;letter-spacing:2px;font-family:monospace;">VENTUREOS&nbsp;AI</span>
     </td></tr>
     <tr><td style="padding:32px 24px 8px;">
-      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0A1020;">${isAmbassador ? 'One click and your code is issued' : 'One click and your enquiry reaches us'}</h1>
+      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0A1020;">${isAmbassador ? 'One click and your code is issued' : (isPilot ? 'One click and your pilot request reaches us' : 'One click and your enquiry reaches us')}</h1>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1E293B;">${hi}</p>
       <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#1E293B;">
-        ${isAmbassador ? AMB_LINE_HTML : INST_LINE_HTML}
+        ${isAmbassador ? AMB_LINE_HTML : (isPilot ? PILOT_LINE_HTML : INST_LINE_HTML)}
       </p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
         <tr><td style="background:#0A1020;border-radius:6px;">
@@ -69,7 +71,7 @@ function emailHtml(firstName, link, isAmbassador) {
 </body></html>`;
 }
 
-function emailText(firstName, link, isAmbassador) {
+function emailText(firstName, link, isAmbassador, isPilot) {
   return `${firstName ? 'Hi ' + firstName + ',' : 'Hi,'}
 
 Thanks for contacting VentureOS AI.
@@ -77,8 +79,12 @@ Thanks for contacting VentureOS AI.
 ${isAmbassador
   ? `Confirm your email address and your ambassador code is issued straight
 away. It arrives in this inbox, with the link to share.`
-  : `Confirm your email address and your enquiry reaches us. A named person
-will reply to you directly, not an autoresponder.`}
+  : (isPilot
+    ? `Confirm your email address and your pilot request reaches us. A named
+person replies with a schedule priced to the country and the number of
+founders you gave, not an autoresponder.`
+    : `Confirm your email address and your enquiry reaches us. A named person
+will reply to you directly, not an autoresponder.`)}
 
 Confirm here:
 ${link}
@@ -117,6 +123,7 @@ export const handler = async (event) => {
 
     const store = openStore();
     const isAmbassador = String(data.role || '').toLowerCase() === 'ambassador';
+    const isPilot = !isAmbassador && String(data.enquiry || '').toLowerCase() === 'pilot';
 
     await store.setJSON(`pending/${id}`, {
       ...data,
@@ -135,9 +142,9 @@ export const handler = async (event) => {
         to: [email],
         subject: isAmbassador
           ? 'Confirm your email and your ambassador code is issued'
-          : 'Confirm your VentureOS AI enquiry',
-        html: emailHtml(data.first_name, link, isAmbassador),
-        text: emailText(data.first_name, link, isAmbassador)
+          : (isPilot ? 'Confirm your institutional pilot request' : 'Confirm your VentureOS AI enquiry'),
+        html: emailHtml(data.first_name, link, isAmbassador, isPilot),
+        text: emailText(data.first_name, link, isAmbassador, isPilot)
       })
     });
 

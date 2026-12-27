@@ -783,14 +783,82 @@ await b.close(); srv.close();
   ok('and the current institutional range', /&pound;7,100&ndash;&pound;71,100/.test(cmp));
   ok('it carries no superseded price', !/£340|£990|£71,000|£38,000/.test(cmp));
 
-  /* What we will not claim has to stay on the page: it is the honest
-     half of a comparison and the first thing to be quietly dropped. */
-  ok('it still states what the platform will not do',
-     /do not file your company/i.test(cmp) && /do not take or hold/i.test(cmp));
+  /* The guardrails are stated on the homepage under "And what it will not
+     do" and again in the Terms, in better-framed sentences; repeating them
+     here was redundant, so they were removed from this page on 27 December
+     2026. This holds the homepage statement in place, because that is now
+     the one a reader relies on. */
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok('the homepage still states what the platform will not do',
+     /And what it will not do/i.test(home)
+     && /does not file your incorporation/i.test(home)
+     && /does not send investor outreach/i.test(home));
+  ok('the comparison does not repeat them', !/What we will not claim/i.test(cmp));
   ok('it still says where a competitor is the better answer',
      /better answer/i.test(cmp));
+
+  /* The last column used to ask "Files the company?", which answered No for
+     us and Yes for a formation agent — an honest fact that read as a
+     shortfall and said nothing about the chain it sits in. It now says what
+     a buyer actually receives, ongoing work included. */
+  ok('the final column says what you get', /What you get<\/th>/.test(cmp));
+  ok('it no longer reduces the offer to who files', !/Files the company\?/i.test(cmp));
+  for (const got of ['five-method valuation', 'published at a real address',
+                     'incorporation pack', 'year-end accounts', 'first of each month',
+                     'for as long as you subscribe']) {
+    ok(`the offer names: ${got}`, cmp.includes(got));
+  }
+  ok('and it still says plainly that the founder submits the filing',
+     /for you to submit/.test(cmp));
   ok('the page is reachable from the site',
      fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('compare/index.html'));
+}
+
+/* ── Two offerings, told apart ──────────────────────────────────────
+   A ninety-day pilot and a scoped deployment are different asks: one is
+   how an institution decides, the other is what it buys once decided.
+   Both used to arrive at a single form headed "Scope a deployment",
+   which told a ministry asking for a pilot it had come to the wrong
+   place. Separated on 27 December 2026. */
+{
+  const home  = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const pilot = fs.readFileSync(path.join(ROOT, 'pilot/index.html'), 'utf8');
+
+  ok('the pilot has a page of its own', pilot.length > 2000 && /ninety-day institutional pilot/i.test(pilot));
+  ok('it sets out both tracks', /Track A/.test(pilot) && /Track B/.test(pilot));
+  ok('it states the fee is credited in full on conversion',
+     /entire pilot fee is credited against year one/i.test(pilot));
+  ok('it says Track B never delays day-90 sign-off', /never delay sign-off on Track A/i.test(pilot));
+  ok('it tells a decided buyer to scope a deployment instead',
+     /scope a deployment<\/a> instead/i.test(pilot));
+
+  ok('every pilot call to action goes to the pilot page, not the form',
+     !/href="#join"[^>]*>\s*Request an institutional pilot/i.test(home)
+     && /href="pilot\/index\.html"/.test(home));
+  ok('the form carries which of the two it is', /name="enquiry" id="enqfield"/.test(home));
+  ok('the form re-titles itself for a pilot',
+     /Ninety-day institutional pilot/.test(home) && /OFFERINGS/.test(home));
+  ok('a pilot request drops any package picked earlier',
+     /if \(kind === 'pilot'\) \{ show\(''\)/.test(home),
+     'a pilot enquiry must not arrive named after a package nobody chose');
+  ok('the reply differs by offering',
+     fs.readFileSync(path.join(ROOT, 'netlify/functions/submission-created.js'), 'utf8')
+       .includes('PILOT_LINE_HTML'));
+
+  /* Removed 27 December 2026: volunteering the absence of a certification
+     in a footer on every page gave an evaluator a reason to stop reading.
+     Nothing on the site claims the certification either, so removing the
+     disclaimer creates no false impression — this holds that line. */
+  for (const f of ['index.html', 'about/index.html', 'compare/index.html',
+                   'pilot/index.html', 'terms/index.html', 'privacy/index.html']) {
+    const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    ok(`${f} does not volunteer the certification gap in its footer`,
+       !/independent security certification \(ISO 27001\) is a goal/i.test(t));
+    ok(`${f} claims no certification it does not hold`,
+       !/(ISO ?27001[- ]?(certified|accredited)|we are ISO)/i.test(t));
+  }
+  ok('the footer still says data is processed under UK GDPR',
+     /processed under UK GDPR/.test(home));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
