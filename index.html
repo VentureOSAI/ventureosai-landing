@@ -206,6 +206,11 @@ p{margin:0 0 1.05em}
 .price .tier{font-family:var(--f-mono);font-size:.69rem;letter-spacing:.14em;text-transform:uppercase;
   color:var(--slate);margin-bottom:12px}
 .price .amt{font-family:var(--f-display);font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+/* The five scoped packages publish no price and no allowance: they are
+   contracted one at a time, so a figure on the page would be an offer
+   nobody intended to make. The words sit where the number did, at a size
+   that fits the card rather than at display scale. */
+.amt.scoped{font-size:1.5rem;letter-spacing:-.01em}
 .price .per{font-family:var(--f-body);font-size:.95rem;font-weight:400;color:var(--slate)}
 .price .sub{font-size:.9rem;color:var(--slate);margin:10px 0 18px;min-height:2.9em}
 .price .btn{width:100%}
@@ -787,8 +792,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="price">
           <div class="tier">NGO Empower Pack</div>
           <p class="aud">NGOs &amp; Non-Profits</p>
-          <div class="amt">&pound;25,600<span class="per"> / year</span></div>
-          <p class="allow">74 enterprises a year</p>
+          <div class="amt scoped">Priced on scope</div>
           <p class="sub">For programmes formalising informal enterprise.</p>
           <ul class="incl">
             <li>Onboarding in the languages your people actually speak</li>
@@ -800,8 +804,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="price">
           <div class="tier">Corporate Venture Builder</div>
           <p class="aud">Corporates &amp; Franchises</p>
-          <div class="amt">&pound;38,300<span class="per"> / year</span></div>
-          <p class="allow">110 ventures a year</p>
+          <div class="amt scoped">Priced on scope</div>
           <p class="sub">For ventures generated against your own criteria, inside your own governance.</p>
           <ul class="incl">
             <li>Your criteria applied before a venture is started</li>
@@ -820,8 +823,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="price">
           <div class="tier">Portfolio Intelligence</div>
           <p class="aud">Investors</p>
-          <div class="amt">&pound;30,400<span class="per"> / year</span></div>
-          <p class="allow">88 portfolio companies a year</p>
+          <div class="amt scoped">Priced on scope</div>
           <p class="sub">For diligence data and growth metrics arriving from day one, not at the next round.</p>
           <ul class="incl">
             <li>The same figures across every company you hold</li>
@@ -833,8 +835,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="price">
           <div class="tier">Customer Origination Pack</div>
           <p class="aud">Banks &amp; MFIs</p>
-          <div class="amt">&pound;46,200<span class="per"> / year</span></div>
-          <p class="allow">133 business customers a year</p>
+          <div class="amt scoped">Priced on scope</div>
           <p class="sub">For registered business customers with books already running.</p>
           <ul class="incl">
             <li>Pre-vetted and incorporated before they reach you</li>
@@ -852,8 +853,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
         <div class="price price--wide price--quiet">
           <div class="tier">White-label deployment</div>
           <p class="aud">Governments &amp; Policy Makers &middot; Telecoms &amp; MNOs &middot; DFIs &amp; Donors &middot; Global Development Partners</p>
-          <div class="amt">From &pound;71,100<span class="per"> / year</span></div>
-          <p class="allow">From 206 ventures a year, scaled to the scope you fund</p>
+          <div class="amt scoped">Priced on scope</div>
           <p class="sub">Business creation deployed across a country, a subscriber base or a funded programme, under your own name.</p>
           <ul class="incl">
             <li>National or group-wide rollout</li>

@@ -143,19 +143,24 @@ await b.close(); srv.close();
     'Incubator Coaching Pack': '£9,600',
     'Accelerator Suite': '£16,000',
     'Campus Startup Portal': '£22,400',
-    'NGO Empower Pack': '£25,600',
-    'Corporate Venture Builder': '£38,300',
-    'Portfolio Intelligence': '£30,400',
-    'Customer Origination Pack': '£46,200',
-    'White-label deployment': 'From £71,100'
+    /* The five scoped packages publish no price. They are contracted one
+       at a time, so a figure on the page would be an offer nobody meant to
+       make. Removed from the live site 29 December 2026. */
+    'NGO Empower Pack': 'Priced on scope',
+    'Corporate Venture Builder': 'Priced on scope',
+    'Portfolio Intelligence': 'Priced on scope',
+    'Customer Origination Pack': 'Priced on scope',
+    'White-label deployment': 'Priced on scope'
   };
+  const SCOPED = ['NGO Empower Pack', 'Corporate Venture Builder',
+    'Portfolio Intelligence', 'Customer Origination Pack', 'White-label deployment'];
   /* Split into cards first. A single sweeping regex kept pairing one
      card's tier with another card's amount once the markup between them
      varied. */
   const found = {};
   for (const card of html.split('<div class="price').slice(1)) {
     const tier = /<div class="tier">([^<]*)</.exec(card);
-    const amt  = /<div class="amt">([^<]*)</.exec(card);
+    const amt  = /<div class="amt[^"]*">([^<]*)</.exec(card);
     if (tier && amt) found[tier[1].trim()] = amt[1].trim().replace(/&pound;/g, '£');
   }
 
@@ -164,6 +169,17 @@ await b.close(); srv.close();
   ok('every card on the page is one we priced',
      Object.keys(found).length === Object.keys(LADDER).length,
      Object.keys(found).join(', '));
+
+  /* Not just "says the words" — no figure of any kind may survive in a
+     scoped card, including the allowance line that sat under the price. */
+  for (const card of html.split('<div class="price').slice(1)) {
+    const tier = (/<div class="tier">([^<]*)</.exec(card) || [, ''])[1].trim();
+    if (!SCOPED.includes(tier)) continue;
+    const upto = card.split('<ul class="incl"')[0];
+    ok(`${tier} shows no price`, !/&pound;|£/.test(upto));
+    ok(`${tier} shows no yearly allowance`, !/class="allow"/.test(upto));
+    ok(`${tier} shows no bare figure`, !/\b\d[\d,]{2,}\b/.test(upto));
+  }
 }
 
 
@@ -764,20 +780,30 @@ await b.close(); srv.close();
     ['Incubator Coaching Pack',    9600,  27, 'founders'],
     ['Accelerator Suite',         16000,  46, 'startups'],
     ['Campus Startup Portal',     22400,  64, 'student ventures'],
-    ['NGO Empower Pack',          25600,  74, 'enterprises'],
-    ['Portfolio Intelligence',    30400,  88, 'portfolio companies'],
-    ['Corporate Venture Builder', 38300, 110, 'ventures'],
-    ['Customer Origination Pack', 46200, 133, 'business customers']
+    /* Priced, but no longer published: scoped packages are contracted one
+       at a time. The economics below still has to hold — a rate that
+       undercut the ladder would be wrong whether or not anyone can read
+       it — so the arithmetic is checked and the page is not. */
+    ['NGO Empower Pack',          25600,  74, 'enterprises',           true],
+    ['Portfolio Intelligence',    30400,  88, 'portfolio companies',   true],
+    ['Corporate Venture Builder', 38300, 110, 'ventures',              true],
+    ['Customer Origination Pack', 46200, 133, 'business customers',    true],
+    ['White-label deployment',    71100, 206, 'ventures',              true]
   ];
-  for (const [name, price, allow, noun] of LADDER) {
-    ok(`${name} states its ${allow}-${noun.split(' ')[0]} allowance`,
-       html.includes(`${allow} ${noun} a year`), `${allow} ${noun} a year`);
+  for (const [name, price, allow, noun, scoped] of LADDER) {
+    if (scoped) {
+      ok(`${name} publishes no allowance`,
+         !html.includes(`${allow} ${noun} a year`), `${allow} ${noun} a year is still on the page`);
+    } else {
+      ok(`${name} states its ${allow}-${noun.split(' ')[0]} allowance`,
+         html.includes(`${allow} ${noun} a year`), `${allow} ${noun} a year`);
+    }
     const per = price / allow;
     ok(`${name} works out below the solo price (£${per.toFixed(2)})`,
        per <= SOLO, `£${per.toFixed(2)} a venture against £${SOLO} solo`);
   }
-  ok('the sovereign card states its raised floor',
-     /From 206 ventures a year/.test(html), 'the 80-venture floor is not credible for a country');
+  ok('the sovereign card publishes no venture floor',
+     !/206 ventures a year/.test(html), 'the figure is contracted, not advertised');
   ok('the sovereign rate is inside the band like every other package',
      Math.round((71100 / 206) * 100) / 100 === 345.15 && 71100 / 206 <= SOLO,
      'a rate below £345.15 would undercut the whole ladder');
@@ -818,7 +844,10 @@ await b.close(); srv.close();
 
   /* The page must not undercut the ladder it is comparing against. */
   ok('it quotes the current solo price', /&pound;370\/yr/.test(cmp));
-  ok('and the current institutional range', /&pound;7,100&ndash;&pound;71,100/.test(cmp));
+  ok('and the entry institutional price', /institutional packages from &pound;7,100\/yr/.test(cmp));
+  ok('it publishes no top-of-range figure', !/&pound;71,100/.test(cmp),
+     'the largest deployments are contracted individually');
+  ok('and says how those are priced', /priced on scope/i.test(cmp));
   ok('it carries no superseded price', !/£340|£990|£71,000|£38,000/.test(cmp));
 
   /* The guardrails are stated on the homepage under "And what it will not
